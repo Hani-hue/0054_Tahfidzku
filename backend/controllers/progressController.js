@@ -1,10 +1,44 @@
 const { Op } = require('sequelize');
 const { Setoran, Santri, Surah, Halaqah } = require('../models');
+const { getAuthorizedHalaqahIds, canAccessSantri, canAccessHalaqah } = require('../utils/accessControl');
 
 // Data pemetaan ayat per juz untuk Al-Qur'an (30 Juz)
 // Estimasi standar: ~200-240 ayat per juz
 const TOTAL_AYAT_ALQURAN = 6236;
 const TOTAL_HALAMAN_ALQURAN = 604;
+
+// Helper bersama untuk memetakan seluruh ayat & surah unik yang sudah dihafal (termasuk lintas surah)
+const buildMemorizedAyatData = (setoranLulus, surahs) => {
+  const surahMap = new Map(surahs.map(su => [su.nomor, su]));
+  const memorizedAyatMap = new Map(); // key: "surah:ayat"
+  const surahSet = new Set();
+
+  setoranLulus.forEach((s) => {
+    if (s.surah_awal === s.surah_akhir) {
+      surahSet.add(s.surah_awal);
+      for (let a = s.ayat_awal; a <= s.ayat_akhir; a++) {
+        memorizedAyatMap.set(`${s.surah_awal}:${a}`, true);
+      }
+      return;
+    }
+
+    if (s.surah_awal < s.surah_akhir) {
+      for (let no = s.surah_awal; no <= s.surah_akhir; no++) {
+        const ref = surahMap.get(no);
+        if (!ref) continue;
+        surahSet.add(no);
+
+        const mulaiAyat = no === s.surah_awal ? s.ayat_awal : 1;
+        const akhirAyat = no === s.surah_akhir ? s.ayat_akhir : ref.jumlah_ayat;
+        for (let a = mulaiAyat; a <= akhirAyat; a++) {
+          memorizedAyatMap.set(`${no}:${a}`, true);
+        }
+      }
+    }
+  });
+
+  return { memorizedAyatMap, surahSet };
+};
 
 exports.getSantriProgress = async (req, res) => {
   try {
@@ -14,6 +48,11 @@ exports.getSantriProgress = async (req, res) => {
     });
     if (!santri) {
       return res.status(404).json({ success: false, message: 'Santri tidak ditemukan' });
+    }
+
+    const allowed = await canAccessSantri(req.user, santri.id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak melihat progres santri ini' });
     }
 
     // Ambil semua setoran Ziyadah yang Lulus dan tidak dihapus (BR-01)
@@ -31,21 +70,10 @@ exports.getSantriProgress = async (req, res) => {
       order: [['tanggal', 'ASC']]
     });
 
-    // Hitung himpunan ayat unik yang sudah dihafal (mencegah hitung ganda BR-01)
-    const memorizedAyatMap = new Map(); // key: "surah:ayat"
-    const surahSet = new Set();
+    const surahs = await Surah.findAll({ order: [['nomor', 'ASC']] });
 
-    setoranLulus.forEach(s => {
-      surahSet.add(s.surah_awal);
-      if (s.surah_awal === s.surah_akhir) {
-        for (let a = s.ayat_awal; a <= s.ayat_akhir; a++) {
-          memorizedAyatMap.set(`${s.surah_awal}:${a}`, true);
-        }
-      } else {
-        memorizedAyatMap.set(`${s.surah_awal}:${s.ayat_awal}`, true);
-        memorizedAyatMap.set(`${s.surah_akhir}:${s.ayat_akhir}`, true);
-      }
-    });
+    // Hitung himpunan ayat unik yang sudah dihafal (mencegah hitung ganda BR-01)
+    const { memorizedAyatMap, surahSet } = buildMemorizedAyatData(setoranLulus, surahs);
 
     const totalAyatHafal = memorizedAyatMap.size;
     const totalSurahHafal = surahSet.size;
@@ -62,7 +90,6 @@ exports.getSantriProgress = async (req, res) => {
     // Visualisasi 30 Juz (FR-30, BR-03)
     // Standar 30 Juz Al-Qur'an: perkiraan proporsional juz
     const juzList = [];
-    const surahs = await Surah.findAll({ order: [['nomor', 'ASC']] });
 
     for (let j = 1; j <= 30; j++) {
       // Cari surah yang berada di juz j
@@ -141,7 +168,22 @@ exports.getSantriPerluPerhatian = async (req, res) => {
     thresholdDate.setDate(thresholdDate.getDate() - parseInt(batas_hari));
 
     let santriWhere = {};
-    if (halaqah_id) santriWhere.halaqah_id = halaqah_id;
+    const allowedHalaqahIds = await getAuthorizedHalaqahIds(req.user);
+    if (halaqah_id) {
+      const requestedId = parseInt(halaqah_id, 10);
+      if (isNaN(requestedId)) {
+        return res.status(400).json({ success: false, message: 'Parameter halaqah_id tidak valid' });
+      }
+      if (allowedHalaqahIds !== null && !allowedHalaqahIds.includes(requestedId)) {
+        return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak membimbing halaqah ini' });
+      }
+      santriWhere.halaqah_id = requestedId;
+    } else if (allowedHalaqahIds !== null) {
+      if (allowedHalaqahIds.length === 0) {
+        return res.json({ success: true, batas_hari: parseInt(batas_hari), total: 0, data: [] });
+      }
+      santriWhere.halaqah_id = { [Op.in]: allowedHalaqahIds };
+    }
 
     const santriList = await Santri.findAll({
       where: santriWhere,
@@ -205,6 +247,11 @@ exports.getHalaqahProgressReport = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Halaqah tidak ditemukan' });
     }
 
+    const allowed = await canAccessHalaqah(req.user, halaqah.id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak melihat rekap halaqah ini' });
+    }
+
     const targetJuzList = halaqah.target_juz
       ? halaqah.target_juz.split(',').map(j => parseInt(j.trim())).filter(j => !isNaN(j))
       : [30]; // default juz 30
@@ -229,17 +276,7 @@ exports.getHalaqahProgressReport = async (req, res) => {
         }
       });
 
-      const memorizedAyatMap = new Map();
-      setoranLulus.forEach(st => {
-        if (st.surah_awal === st.surah_akhir) {
-          for (let a = st.ayat_awal; a <= st.ayat_akhir; a++) {
-            memorizedAyatMap.set(`${st.surah_awal}:${a}`, true);
-          }
-        } else {
-          memorizedAyatMap.set(`${st.surah_awal}:${st.ayat_awal}`, true);
-          memorizedAyatMap.set(`${st.surah_akhir}:${st.ayat_akhir}`, true);
-        }
-      });
+      const { memorizedAyatMap } = buildMemorizedAyatData(setoranLulus, surahs);
 
       // Evaluasi per target juz
       let juzSelesaiCount = 0;

@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
-const { Setoran, Santri, Ustadz, Surah, Halaqah, WaliSantri, LogAktivitas } = require('../models');
+const { Setoran, Santri, Ustadz, Surah, LogAktivitas } = require('../models');
+const { getAuthorizedSantriIds, canAccessSantri } = require('../utils/accessControl');
 
 // Helper kalkulasi predikat (BR-02)
 const hitungPredikat = (rataRata) => {
@@ -8,6 +9,67 @@ const hitungPredikat = (rataRata) => {
   if (rataRata >= 70) return 'Jayyid';
   if (rataRata >= 60) return 'Maqbul';
   return 'Perlu Diulang';
+};
+
+// Helper validasi surah/ayat & hitung total ayat akurat (mendukung lintas >= 2 surah)
+const hitungJumlahAyatDanValidasi = async (surahAwalRaw, ayatAwalRaw, surahAkhirRaw, ayatAkhirRaw) => {
+  const sAwal = parseInt(surahAwalRaw, 10);
+  const sAkhir = parseInt(surahAkhirRaw, 10);
+  const aAwal = parseInt(ayatAwalRaw, 10);
+  const aAkhir = parseInt(ayatAkhirRaw, 10);
+
+  if (isNaN(sAwal) || isNaN(sAkhir) || isNaN(aAwal) || isNaN(aAkhir)) {
+    return { error: 'Nomor surah dan ayat harus berupa angka yang valid' };
+  }
+
+  if (sAwal > sAkhir) {
+    return { error: 'Surah awal tidak boleh lebih besar dari surah akhir' };
+  }
+
+  const surahsInRange = await Surah.findAll({
+    where: { nomor: { [Op.between]: [sAwal, sAkhir] } },
+    order: [['nomor', 'ASC']]
+  });
+
+  const surahAwalRef = surahsInRange.find(s => s.nomor === sAwal);
+  const surahAkhirRef = surahsInRange.find(s => s.nomor === sAkhir);
+
+  if (!surahAwalRef || !surahAkhirRef) {
+    return { error: 'Nomor Surah tidak valid (1-114)' };
+  }
+
+  if (aAwal < 1 || aAwal > surahAwalRef.jumlah_ayat) {
+    return {
+      error: `Ayat awal (${aAwal}) tidak valid untuk Surah ${surahAwalRef.nama_latin} (total ${surahAwalRef.jumlah_ayat} ayat)`
+    };
+  }
+
+  if (aAkhir < 1 || aAkhir > surahAkhirRef.jumlah_ayat) {
+    return {
+      error: `Ayat akhir (${aAkhir}) tidak valid untuk Surah ${surahAkhirRef.nama_latin} (total ${surahAkhirRef.jumlah_ayat} ayat)`
+    };
+  }
+
+  if (sAwal === sAkhir && aAwal > aAkhir) {
+    return { error: 'Ayat awal tidak boleh lebih besar dari ayat akhir' };
+  }
+
+  let jumlahAyat = 0;
+  if (sAwal === sAkhir) {
+    jumlahAyat = (aAkhir - aAwal) + 1;
+  } else {
+    for (const ref of surahsInRange) {
+      if (ref.nomor === sAwal) {
+        jumlahAyat += (ref.jumlah_ayat - aAwal) + 1;
+      } else if (ref.nomor === sAkhir) {
+        jumlahAyat += aAkhir;
+      } else {
+        jumlahAyat += ref.jumlah_ayat;
+      }
+    }
+  }
+
+  return { sAwal, sAkhir, aAwal, aAkhir, jumlahAyat };
 };
 
 // CRUDS Setoran Hafalan
@@ -28,32 +90,23 @@ exports.getAllSetoran = async (req, res) => {
     const offset = (Math.max(1, parseInt(page)) - 1) * parseInt(limit);
     let whereClause = { dihapus_pada: null }; // Exclude soft deleted
 
-    // Filter hak akses peran (FR-16)
-    if (req.user.role === 'SANTRI') {
-      const santri = await Santri.findOne({ where: { pengguna_id: req.user.id } });
-      if (!santri) return res.json({ success: true, total: 0, data: [] });
-      whereClause.santri_id = santri.id;
-    } else if (req.user.role === 'WALI') {
-      const waliSantri = await WaliSantri.findAll({
-        include: [{ model: Santri, as: 'santri' }],
-        where: { '$wali.pengguna_id$': req.user.id },
-        include: [{ model: require('../models/Wali'), as: 'wali', where: { pengguna_id: req.user.id } }]
-      });
-      const anakIds = waliSantri.map(w => w.santri_id);
-      whereClause.santri_id = { [Op.in]: anakIds };
-    } else if (req.user.role === 'USTADZ') {
-      const ustadz = await Ustadz.findOne({ where: { pengguna_id: req.user.id } });
-      if (ustadz) {
-        // Ambil santri di halaqah ustadz ini
-        const halaqahs = await Halaqah.findAll({ where: { ustadz_id: ustadz.id } });
-        const halaqahIds = halaqahs.map(h => h.id);
-        const santris = await Santri.findAll({ where: { halaqah_id: { [Op.in]: halaqahIds } } });
-        const santriIds = santris.map(s => s.id);
-        whereClause.santri_id = { [Op.in]: santriIds };
+    // Filter hak akses peran (FR-16) tanpa bisa ditimpa query santri_id
+    const allowedSantriIds = await getAuthorizedSantriIds(req.user);
+    if (santri_id) {
+      const requestedId = parseInt(santri_id, 10);
+      if (isNaN(requestedId)) {
+        return res.status(400).json({ success: false, message: 'Parameter santri_id tidak valid' });
       }
+      if (allowedSantriIds !== null && !allowedSantriIds.includes(requestedId)) {
+        return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak melihat setoran santri ini' });
+      }
+      whereClause.santri_id = requestedId;
+    } else if (allowedSantriIds !== null) {
+      if (allowedSantriIds.length === 0) {
+        return res.json({ success: true, total: 0, page: parseInt(page), totalPages: 0, data: [] });
+      }
+      whereClause.santri_id = { [Op.in]: allowedSantriIds };
     }
-
-    if (santri_id) whereClause.santri_id = santri_id;
     if (jenis) whereClause.jenis = jenis;
     if (status) whereClause.status = status;
     if (surah) whereClause.surah_awal = surah;
@@ -117,6 +170,10 @@ exports.getSetoranById = async (req, res) => {
     if (!setoran) {
       return res.status(404).json({ success: false, message: 'Data setoran tidak ditemukan' });
     }
+    const allowed = await canAccessSantri(req.user, setoran.santri_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak melihat setoran ini' });
+    }
     return res.json({ success: true, data: setoran });
   } catch (error) {
     console.error('getSetoranById error:', error);
@@ -153,42 +210,20 @@ exports.createSetoran = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Data setoran belum lengkap' });
     }
 
+    const allowed = await canAccessSantri(req.user, santri_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Santri bukan binaan halaqah Anda' });
+    }
+
     const sAkhir = surah_akhir || surah_awal;
     const aAkhir = ayat_akhir || ayat_awal;
 
-    // Validasi surah dan ayat (FR-23)
-    const surahAwalRef = await Surah.findByPk(surah_awal);
-    const surahAkhirRef = await Surah.findByPk(sAkhir);
-
-    if (!surahAwalRef || !surahAkhirRef) {
-      return res.status(400).json({ success: false, message: 'Nomor Surah tidak valid (1-114)' });
+    // Validasi surah, ayat & hitung jumlah ayat akurat lintas surah (FR-23)
+    const hasilValidasi = await hitungJumlahAyatDanValidasi(surah_awal, ayat_awal, sAkhir, aAkhir);
+    if (hasilValidasi.error) {
+      return res.status(400).json({ success: false, message: hasilValidasi.error });
     }
-
-    if (ayat_awal < 1 || ayat_awal > surahAwalRef.jumlah_ayat) {
-      return res.status(400).json({
-        success: false,
-        message: `Ayat awal (${ayat_awal}) tidak valid untuk Surah ${surahAwalRef.nama_latin} (total ${surahAwalRef.jumlah_ayat} ayat)`
-      });
-    }
-
-    if (aAkhir < 1 || aAkhir > surahAkhirRef.jumlah_ayat) {
-      return res.status(400).json({
-        success: false,
-        message: `Ayat akhir (${aAkhir}) tidak valid untuk Surah ${surahAkhirRef.nama_latin} (total ${surahAkhirRef.jumlah_ayat} ayat)`
-      });
-    }
-
-    if (surah_awal === sAkhir && ayat_awal > aAkhir) {
-      return res.status(400).json({ success: false, message: 'Ayat awal tidak boleh lebih besar dari ayat akhir' });
-    }
-
-    // Hitung jumlah ayat
-    let jumlahAyat = 0;
-    if (surah_awal === sAkhir) {
-      jumlahAyat = (aAkhir - ayat_awal) + 1;
-    } else {
-      jumlahAyat = (surahAwalRef.jumlah_ayat - ayat_awal + 1) + aAkhir; // estimasi 2 surah
-    }
+    const { sAwal: validSAwal, sAkhir: validSAkhir, aAwal: validAAwal, aAkhir: validAAkhir, jumlahAyat } = hasilValidasi;
 
     // Hitung nilai rata-rata dan predikat (FR-24, BR-02)
     const rataRata = Math.round(((parseFloat(nilai_kelancaran) + parseFloat(nilai_tajwid) + parseFloat(nilai_makhraj)) / 3) * 10) / 10;
@@ -200,10 +235,10 @@ exports.createSetoran = async (req, res) => {
       ustadz_id: ustadz_id || 1,
       tanggal,
       jenis,
-      surah_awal,
-      ayat_awal,
-      surah_akhir: sAkhir,
-      ayat_akhir: aAkhir,
+      surah_awal: validSAwal,
+      ayat_awal: validAAwal,
+      surah_akhir: validSAkhir,
+      ayat_akhir: validAAkhir,
       jumlah_ayat: jumlahAyat,
       nilai_kelancaran,
       nilai_tajwid,
@@ -242,8 +277,18 @@ exports.updateSetoran = async (req, res) => {
     if (!setoran) {
       return res.status(404).json({ success: false, message: 'Data setoran tidak ditemukan' });
     }
+    const allowed = await canAccessSantri(req.user, setoran.santri_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak mengubah setoran ini' });
+    }
 
     const {
+      tanggal,
+      jenis,
+      surah_awal,
+      ayat_awal,
+      surah_akhir,
+      ayat_akhir,
       nilai_kelancaran,
       nilai_tajwid,
       nilai_makhraj,
@@ -252,20 +297,47 @@ exports.updateSetoran = async (req, res) => {
       catatan
     } = req.body;
 
+    const newSurahAwal = surah_awal !== undefined ? parseInt(surah_awal) : setoran.surah_awal;
+    const newSurahAkhir = surah_akhir !== undefined ? parseInt(surah_akhir) : (surah_awal !== undefined ? newSurahAwal : setoran.surah_akhir);
+    const newAyatAwal = ayat_awal !== undefined ? parseInt(ayat_awal) : setoran.ayat_awal;
+    const newAyatAkhir = ayat_akhir !== undefined ? parseInt(ayat_akhir) : setoran.ayat_akhir;
+
+    let newJumlahAyat = setoran.jumlah_ayat;
+    if (
+      surah_awal !== undefined ||
+      surah_akhir !== undefined ||
+      ayat_awal !== undefined ||
+      ayat_akhir !== undefined
+    ) {
+      const hasilValidasi = await hitungJumlahAyatDanValidasi(newSurahAwal, newAyatAwal, newSurahAkhir, newAyatAkhir);
+      if (hasilValidasi.error) {
+        return res.status(400).json({ success: false, message: hasilValidasi.error });
+      }
+      newJumlahAyat = hasilValidasi.jumlahAyat;
+    }
+
     const k = nilai_kelancaran !== undefined ? parseFloat(nilai_kelancaran) : setoran.nilai_kelancaran;
     const t = nilai_tajwid !== undefined ? parseFloat(nilai_tajwid) : setoran.nilai_tajwid;
     const m = nilai_makhraj !== undefined ? parseFloat(nilai_makhraj) : setoran.nilai_makhraj;
     const rataRata = Math.round(((k + t + m) / 3) * 10) / 10;
     const predikat = hitungPredikat(rataRata);
+    const statusFinal = status || (rataRata >= 60 ? 'LULUS' : 'ULANG');
 
     await setoran.update({
+      tanggal: tanggal || setoran.tanggal,
+      jenis: jenis || setoran.jenis,
+      surah_awal: newSurahAwal,
+      ayat_awal: newAyatAwal,
+      surah_akhir: newSurahAkhir,
+      ayat_akhir: newAyatAkhir,
+      jumlah_ayat: newJumlahAyat,
       nilai_kelancaran: k,
       nilai_tajwid: t,
       nilai_makhraj: m,
       nilai_rata_rata: rataRata,
       predikat,
       jumlah_kesalahan: jumlah_kesalahan !== undefined ? jumlah_kesalahan : setoran.jumlah_kesalahan,
-      status: status || setoran.status,
+      status: statusFinal,
       catatan: catatan !== undefined ? catatan : setoran.catatan
     });
 
@@ -274,7 +346,7 @@ exports.updateSetoran = async (req, res) => {
       aksi: 'UPDATE',
       entitas: 'Setoran',
       entitas_id: setoran.id,
-      detail: `Ubah nilai setoran id ${setoran.id}`
+      detail: `Ubah setoran id ${setoran.id}: ${setoran.jenis} Surah ${newSurahAwal}:${newAyatAwal}-${newAyatAkhir}`
     });
 
     return res.json({ success: true, message: 'Setoran berhasil diperbarui', data: setoran });
@@ -291,6 +363,10 @@ exports.deleteSetoran = async (req, res) => {
     const setoran = await Setoran.findOne({ where: { id, dihapus_pada: null } });
     if (!setoran) {
       return res.status(404).json({ success: false, message: 'Data setoran tidak ditemukan' });
+    }
+    const allowed = await canAccessSantri(req.user, setoran.santri_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak mengubah setoran ini' });
     }
 
     await setoran.update({ dihapus_pada: new Date() });
