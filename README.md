@@ -16,24 +16,6 @@ Proyek ini dibangun selaras 100% dengan **Software Requirements Specification (S
 > - **API Repository:** `0054_API_Tahfidzku` (Status: **PUBLIC** — repositori terpisah khusus server REST API Node.js Express + MySQL)
 
 ---
-
-## 📋 Tabel Pemenuhan Rubrik Penilaian PAM 2026
-
-| Kriteria Rubrik | Syarat Wajib Pedoman | Implementasi pada Tahfidzku | Status |
-|---|---|---|:---:|
-| **UI Framework** | 100% Jetpack Compose (XML/Fragment dilarang = Nilai 0) | Menggunakan 100% Jetpack Compose Material 3 (`androidx.compose.material3`). Tanpa satupun file layout XML atau Fragment. | ✅ Lolos |
-| **Navigasi Multi-Halaman** | Navigator Compose | Menggunakan `androidx.navigation:navigation-compose:2.8.5` dengan sealed class `Screen`, safe routing, dan argument passing. | ✅ Lolos |
-| **Arsitektur State** | MVVM + StateFlow | Arsitektur MVVM murni (`ViewModel` + `StateFlow` + `asStateFlow()`), Repository Pattern, Dependency Injection via `AppContainer`. | ✅ Lolos |
-| **Penyimpanan Database** | Wajib Database Server (MySQL/Postgres). **Database Room DILARANG.** | Menggunakan **MySQL Server** via Sequelize ORM di backend Node.js. Database Room sama sekali tidak digunakan dalam aplikasi Android. | ✅ Lolos |
-| **Backend REST API** | Custom REST API (Bukan Firebase) | Menggunakan server kustom **Node.js + Express.js** dengan pertukaran data JSON, CORS, logging, dan error handling terpusat. | ✅ Lolos |
-| **Keamanan & Autentikasi**| Login, Hash Password, Access Token, Refresh Token, Role Based UI | JWT Access Token (15m), Refresh Token (7d), hashing bcrypt 10 salt rounds, Otentikasi otomatis di OkHttp via `Authenticator` & `AuthInterceptor`, RBAC 4 peran (Admin, Ustadz, Santri, Wali). | ✅ Lolos |
-| **Jumlah Entitas Relasional** | Minimal 4 entitas saling berelasi | **12 Entitas Berelasi:** Users, Santri, Ustadz, Halaqah, Wali, WaliSantri, KodeUndangan, RefreshTokens, Surah, Setoran, Target, Kehadiran. | ✅ Lolos |
-| **Fitur CRUDS** | Minimal 5 fitur CRUDS lengkap (Create, Read, Update, Delete, Search) | **6 Fitur CRUDS Lengkap:** (1) Manajemen Santri, (2) Manajemen Ustadz, (3) Manajemen Halaqah, (4) Setoran Hafalan, (5) Target Hafalan, (6) Presensi Kehadiran. | ✅ Lolos |
-| **Penyimpanan Berkas**| Simpan berkas lokal dan baca kembali | **Fitur Berkas Komprehensif:** Ekspor Rapor Tahfidz PDF via native Android `PdfDocument`, Ekspor CSV, Impor CSV santri, serta Layar Manajemen Berkas Lokal dengan Android Share Sheet. | ✅ Lolos |
-| **Riwayat Git Commit** | Minimal 30 commit terstruktur | **32 Commit Git** terstruktur dengan pesan semantik konvensional (`feat:`, `test:`, `docs:`). | ✅ Lolos |
-
----
-
 ## 🛠️ Tech Stack & Arsitektur
 
 ### 1. Frontend (Android Client)
@@ -71,26 +53,6 @@ Proyek ini dibangun selaras 100% dengan **Software Requirements Specification (S
 | **Ekspor PDF Rapor & Bagikan Share** | Unduh & Kelola | Unduh & Kelola | Unduh Sendiri | Unduh & Bagikan |
 
 ---
-
-## 🗄️ Model Data Relasional (12 Entitas)
-
-```
-[Users] (id, username, password_hash, role)
-   ├── (1:1)──> [Santri] (id, user_id, halaqah_id, nisn, nama_lengkap, ...)
-   │               ├── (1:N)──> [Setoran] (id, santri_id, surah_id, ayat_awal, ...)
-   │               ├── (1:N)──> [Target] (id, santri_id, nama_target, target_halaman, ...)
-   │               ├── (1:N)──> [Kehadiran] (id, santri_id, halaqah_id, tanggal, status)
-   │               ├── (1:N)──> [KodeUndangan] (id, santri_id, kode, status)
-   │               └── (N:M)──> [WaliSantri] <──(1:N)── [Wali]
-   ├── (1:1)──> [Ustadz] (id, user_id, nip, nama_lengkap, ...)
-   │               └── (1:N)──> [Halaqah] (id, ustadz_id, nama_halaqah, waktu_halaqah)
-   ├── (1:1)──> [Wali] (id, user_id, nama_lengkap, nomor_telepon, ...)
-   └── (1:N)──> [RefreshTokens] (id, user_id, token, expires_at)
-
-[Surah] (id, nomor_surah, nama_latin, nama_arab, jumlah_ayat, tempat_turun, juz_awal)
-   └── (1:N)──> [Setoran]
-```
-
 ---
 
 ## 📅 Log Kemajuan Proyek Mingguan (32 Git Commits)
