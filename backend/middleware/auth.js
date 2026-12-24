@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-require('dotenv').config();
+const { JWT_ACCESS_SECRET } = require('../config/auth');
 
 const verifyToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -12,7 +12,7 @@ const verifyToken = (req, res, next) => {
 
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET || 'tahfidzku_super_secret_access_key_2026');
+    const decoded = jwt.verify(token, JWT_ACCESS_SECRET);
     req.user = decoded; // { id, username, role, nama_tampil }
     next();
   } catch (err) {

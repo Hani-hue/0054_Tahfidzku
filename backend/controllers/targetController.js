@@ -1,13 +1,58 @@
 const { Op } = require('sequelize');
 const { Target, Santri, Halaqah, Setoran } = require('../models');
+const {
+  getAuthorizedSantriIds,
+  getAuthorizedHalaqahIds,
+  canAccessSantri,
+  canAccessHalaqah
+} = require('../utils/accessControl');
 
 // CRUDS Target Hafalan (FR-34, FR-35)
 exports.getAllTarget = async (req, res) => {
   try {
     const { tipe, subjek_id, search = '' } = req.query;
+    const allowedSantriIds = await getAuthorizedSantriIds(req.user);
+    const allowedHalaqahIds = await getAuthorizedHalaqahIds(req.user);
+
     let whereClause = {};
-    if (tipe) whereClause.tipe = tipe;
-    if (subjek_id) whereClause.subjek_id = subjek_id;
+    if (allowedSantriIds !== null || allowedHalaqahIds !== null) {
+      const orConditions = [];
+      if (!tipe || tipe === 'SANTRI') {
+        if (allowedSantriIds.length > 0) {
+          orConditions.push({ tipe: 'SANTRI', subjek_id: { [Op.in]: allowedSantriIds } });
+        }
+      }
+      if (!tipe || tipe === 'HALAQAH') {
+        if (allowedHalaqahIds.length > 0) {
+          orConditions.push({ tipe: 'HALAQAH', subjek_id: { [Op.in]: allowedHalaqahIds } });
+        }
+      }
+
+      if (subjek_id) {
+        const reqSubjekId = parseInt(subjek_id, 10);
+        if (isNaN(reqSubjekId)) {
+          return res.status(400).json({ success: false, message: 'Parameter subjek_id tidak valid' });
+        }
+        const canAccess = tipe === 'HALAQAH'
+          ? allowedHalaqahIds.includes(reqSubjekId)
+          : tipe === 'SANTRI'
+            ? allowedSantriIds.includes(reqSubjekId)
+            : allowedSantriIds.includes(reqSubjekId) || allowedHalaqahIds.includes(reqSubjekId);
+        if (!canAccess) {
+          return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak melihat target ini' });
+        }
+        whereClause.subjek_id = reqSubjekId;
+        if (tipe) whereClause.tipe = tipe;
+      } else {
+        if (orConditions.length === 0) {
+          return res.json({ success: true, data: [] });
+        }
+        whereClause = { [Op.or]: orConditions };
+      }
+    } else {
+      if (tipe) whereClause.tipe = tipe;
+      if (subjek_id) whereClause.subjek_id = subjek_id;
+    }
 
     const targets = await Target.findAll({
       where: whereClause,
@@ -73,6 +118,13 @@ exports.createTarget = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Data target belum lengkap' });
     }
 
+    const allowed = tipe === 'HALAQAH'
+      ? await canAccessHalaqah(req.user, subjek_id)
+      : await canAccessSantri(req.user, subjek_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Subjek target di luar halaqah binaan Anda' });
+    }
+
     const newTarget = await Target.create({
       tipe,
       subjek_id,
@@ -96,6 +148,13 @@ exports.updateTarget = async (req, res) => {
     const target = await Target.findByPk(id);
     if (!target) return res.status(404).json({ success: false, message: 'Target tidak ditemukan' });
 
+    const allowed = target.tipe === 'HALAQAH'
+      ? await canAccessHalaqah(req.user, target.subjek_id)
+      : await canAccessSantri(req.user, target.subjek_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Target ini di luar halaqah binaan Anda' });
+    }
+
     const { periode_mulai, periode_akhir, target_ayat, target_halaman, target_juz } = req.body;
     await target.update({
       periode_mulai: periode_mulai || target.periode_mulai,
@@ -117,6 +176,13 @@ exports.deleteTarget = async (req, res) => {
     const { id } = req.params;
     const target = await Target.findByPk(id);
     if (!target) return res.status(404).json({ success: false, message: 'Target tidak ditemukan' });
+
+    const allowed = target.tipe === 'HALAQAH'
+      ? await canAccessHalaqah(req.user, target.subjek_id)
+      : await canAccessSantri(req.user, target.subjek_id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Target ini di luar halaqah binaan Anda' });
+    }
     await target.destroy();
     return res.json({ success: true, message: 'Target berhasil dihapus' });
   } catch (error) {

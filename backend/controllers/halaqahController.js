@@ -1,19 +1,43 @@
 const { Op } = require('sequelize');
 const { Halaqah, Ustadz, Santri } = require('../models');
+const {
+  getAuthorizedHalaqahIds,
+  getAuthorizedSantriIds,
+  canAccessHalaqah
+} = require('../utils/accessControl');
 
 exports.getAllHalaqah = async (req, res) => {
   try {
     const { search = '' } = req.query;
+    const allowedHalaqahIds = await getAuthorizedHalaqahIds(req.user);
+    const allowedSantriIds = await getAuthorizedSantriIds(req.user);
+
     let whereClause = {};
+    if (allowedHalaqahIds !== null) {
+      if (allowedHalaqahIds.length === 0) {
+        return res.json({ success: true, data: [] });
+      }
+      whereClause.id = { [Op.in]: allowedHalaqahIds };
+    }
     if (search.trim()) {
       whereClause.nama = { [Op.like]: `%${search.trim()}%` };
+    }
+
+    const santriInclude = {
+      model: Santri,
+      as: 'santri',
+      attributes: ['id', 'nis', 'nama_lengkap', 'angkatan']
+    };
+    if (allowedSantriIds !== null) {
+      santriInclude.where = { id: { [Op.in]: allowedSantriIds } };
+      santriInclude.required = false;
     }
 
     const halaqahList = await Halaqah.findAll({
       where: whereClause,
       include: [
         { model: Ustadz, as: 'ustadz', attributes: ['id', 'nama_lengkap', 'kontak'] },
-        { model: Santri, as: 'santri', attributes: ['id', 'nis', 'nama_lengkap', 'angkatan'] }
+        santriInclude
       ],
       order: [['nama', 'ASC']]
     });
@@ -28,10 +52,26 @@ exports.getAllHalaqah = async (req, res) => {
 exports.getHalaqahById = async (req, res) => {
   try {
     const { id } = req.params;
+    const allowed = await canAccessHalaqah(req.user, id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Akses ditolak: Anda tidak berhak melihat detail halaqah ini' });
+    }
+
+    const allowedSantriIds = await getAuthorizedSantriIds(req.user);
+    const santriInclude = {
+      model: Santri,
+      as: 'santri',
+      attributes: ['id', 'nis', 'nama_lengkap', 'angkatan', 'nama_wali', 'kontak_wali']
+    };
+    if (allowedSantriIds !== null) {
+      santriInclude.where = { id: { [Op.in]: allowedSantriIds } };
+      santriInclude.required = false;
+    }
+
     const halaqah = await Halaqah.findByPk(id, {
       include: [
         { model: Ustadz, as: 'ustadz', attributes: ['id', 'nama_lengkap', 'kontak'] },
-        { model: Santri, as: 'santri', attributes: ['id', 'nis', 'nama_lengkap', 'angkatan', 'nama_wali', 'kontak_wali'] }
+        santriInclude
       ]
     });
     if (!halaqah) {

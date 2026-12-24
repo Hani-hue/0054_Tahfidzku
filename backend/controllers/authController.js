@@ -2,10 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 const { User, RefreshToken, KodeUndangan, Wali, WaliSantri, Santri, sequelize } = require('../models');
-require('dotenv').config();
-
-const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'tahfidzku_super_secret_access_key_2026';
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'tahfidzku_super_secret_refresh_key_2026';
+const { JWT_ACCESS_SECRET, JWT_REFRESH_SECRET } = require('../config/auth');
 
 const generateTokens = (user) => {
   const payload = {
@@ -15,8 +12,23 @@ const generateTokens = (user) => {
     nama_tampil: user.nama_tampil
   };
 
-  const accessToken = jwt.sign(payload, ACCESS_SECRET, { expiresIn: '15m' });
-  const refreshToken = jwt.sign({ id: user.id }, REFRESH_SECRET, { expiresIn: '7d' });
+  const accessToken = jwt.sign(payload, JWT_ACCESS_SECRET, { expiresIn: '15m' });
+  const refreshToken = jwt.sign({ id: user.id }, JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
+  return { accessToken, refreshToken };
+};
+
+const issueAndSaveTokens = async (user, transaction = undefined) => {
+  const { accessToken, refreshToken } = generateTokens(user);
+  const tokenHash = await bcrypt.hash(refreshToken, 10);
+  const berlakuHingga = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  await RefreshToken.create({
+    pengguna_id: user.id,
+    token_hash: tokenHash,
+    berlaku_hingga: berlakuHingga,
+    dicabut: false
+  }, transaction ? { transaction } : undefined);
 
   return { accessToken, refreshToken };
 };
@@ -71,17 +83,8 @@ exports.login = async (req, res) => {
     // Reset percobaan gagal
     await user.update({ percobaan_gagal: 0, terkunci_hingga: null });
 
-    const { accessToken, refreshToken } = generateTokens(user);
-
-    // Simpan hash refresh token (FR-03)
-    const tokenHash = await bcrypt.hash(refreshToken, 10);
-    const berlakuHingga = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    await RefreshToken.create({
-      pengguna_id: user.id,
-      token_hash: tokenHash,
-      berlaku_hingga: berlakuHingga,
-      dicabut: false
-    });
+    // Generate dan simpan hash refresh token (FR-03)
+    const { accessToken, refreshToken } = await issueAndSaveTokens(user);
 
     return res.json({
       success: true,
@@ -115,7 +118,7 @@ exports.refresh = async (req, res) => {
 
     let decoded;
     try {
-      decoded = jwt.verify(refreshToken, REFRESH_SECRET);
+      decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET);
     } catch (err) {
       return res.status(401).json({ success: false, message: 'Refresh token tidak valid atau kedaluwarsa' });
     }
@@ -153,7 +156,7 @@ exports.refresh = async (req, res) => {
         role: user.role,
         nama_tampil: user.nama_tampil
       },
-      ACCESS_SECRET,
+      JWT_ACCESS_SECRET,
       { expiresIn: '15m' }
     );
 
@@ -258,9 +261,9 @@ exports.registerWali = async (req, res) => {
       dipakai_oleh: newWali.id
     }, { transaction });
 
-    await transaction.commit();
+    const { accessToken, refreshToken } = await issueAndSaveTokens(newUser, transaction);
 
-    const { accessToken, refreshToken } = generateTokens(newUser);
+    await transaction.commit();
 
     return res.status(201).json({
       success: true,
