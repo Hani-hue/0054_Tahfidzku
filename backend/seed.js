@@ -152,78 +152,120 @@ async function seedDatabase() {
       });
     }
 
-    // 5. Seed Santri & Akun (FR-07)
-    let s1 = await Santri.findOne({ where: { nis: '2026001' } });
-    if (!s1) {
-      const sPass = await bcrypt.hash('santri1234', 10);
-      const userS1 = await User.create({
-        username: '2026001',
-        password_hash: sPass,
-        role: 'SANTRI',
-        nama_tampil: 'Muhammad Rizky',
-        status: 'AKTIF',
-        wajib_ganti_sandi: false
-      });
-      s1 = await Santri.create({
-        pengguna_id: userS1.id,
-        nis: '2026001',
-        nama_lengkap: 'Muhammad Rizky',
-        tanggal_lahir: '2010-04-12',
-        angkatan: '2026',
-        halaqah_id: h1.id,
-        nama_wali: 'Budi Santoso',
-        kontak_wali: '081398765432'
-      });
-      console.log('✅ Santri Muhammad Rizky dibuat (username: 2026001, pass: santri1234).');
-    }
+    // 5. Seed 20 Santri TERDAFTAR Halaqah (NIS 2026001 - 2026020) + 20 Santri BELUM Halaqah (NIS 2026021 - 2026040)
+    const defaultSantriPassHash = await bcrypt.hash('santri1234', 10);
 
-    let s2 = await Santri.findOne({ where: { nis: '2026002' } });
-    if (!s2) {
-      const sPass2 = await bcrypt.hash('santri1234', 10);
-      const userS2 = await User.create({
-        username: '2026002',
-        password_hash: sPass2,
-        role: 'SANTRI',
-        nama_tampil: 'Aisyah Nur Rahma',
-        status: 'AKTIF',
-        wajib_ganti_sandi: false
-      });
-      s2 = await Santri.create({
-        pengguna_id: userS2.id,
-        nis: '2026002',
-        nama_lengkap: 'Aisyah Nur Rahma',
-        tanggal_lahir: '2011-08-20',
-        angkatan: '2026',
-        halaqah_id: h1.id,
-        nama_wali: 'Rahmat Hidayat',
-        kontak_wali: '081398765433'
-      });
-      console.log('✅ Santri Aisyah Nur Rahma dibuat.');
-    }
+    const dataSantriBerhalaqah = [
+      // 10 Santri di Halaqah Al-Fatihah (Takhassus - Ustadz Ahmad, Target Juz 28,29,30)
+      { nis: '2026001', nama: 'Muhammad Rizky', tgl: '2010-04-12', halaqah: h1, ustadz: u1, wali: 'Budi Santoso', kontak: '081398765432' },
+      { nis: '2026002', nama: 'Aisyah Nur Rahma', tgl: '2011-08-20', halaqah: h1, ustadz: u1, wali: 'Rahmat Hidayat', kontak: '081398765433' },
+      { nis: '2026003', nama: 'Fajar Pratama', tgl: '2010-11-05', halaqah: h1, ustadz: u1, wali: 'Bambang Supriyadi', kontak: '081398765434' },
+      { nis: '2026004', nama: 'Nadia Azzahra', tgl: '2011-02-14', halaqah: h1, ustadz: u1, wali: 'Hendra Wijaya', kontak: '081398765435' },
+      { nis: '2026005', nama: 'Zaidan Al-Farizi', tgl: '2010-06-28', halaqah: h1, ustadz: u1, wali: 'Slamet Riyadi', kontak: '081398765436' },
+      { nis: '2026006', nama: 'Fatimah Az-Zahra', tgl: '2011-09-09', halaqah: h1, ustadz: u1, wali: 'Agus Salim', kontak: '081398765437' },
+      { nis: '2026007', nama: 'Luqman Hakim', tgl: '2010-01-19', halaqah: h1, ustadz: u1, wali: 'Mulyono', kontak: '081398765438' },
+      { nis: '2026008', nama: 'Hafshah Khairunnisa', tgl: '2011-05-03', halaqah: h1, ustadz: u1, wali: 'Surya Darma', kontak: '081398765439' },
+      { nis: '2026009', nama: 'Ibrahim Al-Ghifari', tgl: '2010-10-22', halaqah: h1, ustadz: u1, wali: 'Dedi Kurniawan', kontak: '081398765440' },
+      { nis: '2026010', nama: 'Salma Salsabila', tgl: '2011-12-01', halaqah: h1, ustadz: u1, wali: 'Taufik Ismail', kontak: '081398765441' },
 
-    let s3 = await Santri.findOne({ where: { nis: '2026003' } });
-    if (!s3) {
-      const sPass3 = await bcrypt.hash('santri1234', 10);
-      const userS3 = await User.create({
-        username: '2026003',
-        password_hash: sPass3,
-        role: 'SANTRI',
-        nama_tampil: 'Fajar Pratama',
-        status: 'AKTIF',
-        wajib_ganti_sandi: false
-      });
-      s3 = await Santri.create({
-        pengguna_id: userS3.id,
-        nis: '2026003',
-        nama_lengkap: 'Fajar Pratama',
-        tanggal_lahir: '2010-11-05',
-        angkatan: '2026',
-        halaqah_id: h2.id,
-        nama_wali: 'Bambang Supriyadi',
-        kontak_wali: '081398765434'
-      });
-      console.log('✅ Santri Fajar Pratama dibuat.');
+      // 10 Santri di Halaqah Al-Ikhlas (Reguler - Ustadz Hidayat, Target Juz 30)
+      { nis: '2026011', nama: 'Umar Abdul Aziz', tgl: '2010-03-17', halaqah: h2, ustadz: u2, wali: 'Arif Budiman', kontak: '081398765442' },
+      { nis: '2026012', nama: 'Maryam Al-Adawiyah', tgl: '2011-07-25', halaqah: h2, ustadz: u2, wali: 'Yusuf Mansur', kontak: '081398765443' },
+      { nis: '2026013', nama: 'Bilal Ramadhan', tgl: '2010-09-11', halaqah: h2, ustadz: u2, wali: 'Hasan Basri', kontak: '081398765444' },
+      { nis: '2026014', nama: 'Khadijah Humaira', tgl: '2011-04-06', halaqah: h2, ustadz: u2, wali: 'Ridwan Kamil', kontak: '081398765445' },
+      { nis: '2026015', nama: 'Sulaiman Al-Fatih', tgl: '2010-08-30', halaqah: h2, ustadz: u2, wali: 'Faisal Rahman', kontak: '081398765446' },
+      { nis: '2026016', nama: 'Zainab Al-Kubra', tgl: '2011-11-15', halaqah: h2, ustadz: u2, wali: 'Ahmad Dahlan', kontak: '081398765447' },
+      { nis: '2026017', nama: 'Hamzah Asadullah', tgl: '2010-05-21', halaqah: h2, ustadz: u2, wali: 'Wahyu Pratama', kontak: '081398765448' },
+      { nis: '2026018', nama: 'Ruqayyah Azzahra', tgl: '2011-01-29', halaqah: h2, ustadz: u2, wali: 'Eko Prasetyo', kontak: '081398765449' },
+      { nis: '2026019', nama: 'Yusuf Al-Qaradawi', tgl: '2010-07-08', halaqah: h2, ustadz: u2, wali: 'Joko Susilo', kontak: '081398765450' },
+      { nis: '2026020', nama: 'Asma Binti Abu Bakar', tgl: '2011-10-18', halaqah: h2, ustadz: u2, wali: 'Imam Syafii', kontak: '081398765451' }
+    ];
+
+    const dataSantriBelumHalaqah = [
+      { nis: '2026021', nama: 'Rafi Akbar Maulana', tgl: '2011-03-10', wali: 'Andi Wijaya', kontak: '081398765461' },
+      { nis: '2026022', nama: 'Syifa Aulia Putri', tgl: '2011-06-14', wali: 'Bambang Hermawan', kontak: '081398765462' },
+      { nis: '2026023', nama: 'Daffa Pratama Putra', tgl: '2010-12-22', wali: 'Cahyono', kontak: '081398765463' },
+      { nis: '2026024', nama: 'Zahra Amelia', tgl: '2011-04-19', wali: 'Darmawan', kontak: '081398765464' },
+      { nis: '2026025', nama: 'Naufal Zaki', tgl: '2010-09-04', wali: 'Edi Santoso', kontak: '081398765465' },
+      { nis: '2026026', nama: 'Keyla Salsabila', tgl: '2011-08-27', wali: 'Fajar Nugroho', kontak: '081398765466' },
+      { nis: '2026027', nama: 'Farhan Abdillah', tgl: '2010-02-11', wali: 'Gunawan', kontak: '081398765467' },
+      { nis: '2026028', nama: 'Aulia Rahmawati', tgl: '2011-05-16', wali: 'Haris Munandar', kontak: '081398765468' },
+      { nis: '2026029', nama: 'Rayhan Al-Kautsar', tgl: '2010-07-23', wali: 'Irfan Hakim', kontak: '081398765469' },
+      { nis: '2026030', nama: 'Nabila Khansa', tgl: '2011-11-02', wali: 'Jamaludin', kontak: '081398765470' },
+      { nis: '2026031', nama: 'Ilham Saputra', tgl: '2010-10-09', wali: 'Kurnia Sandi', kontak: '081398765471' },
+      { nis: '2026032', nama: 'Meisya Putri Azzahra', tgl: '2011-01-13', wali: 'Lukmanul Hakim', kontak: '081398765472' },
+      { nis: '2026033', nama: 'Azka Fadhilah', tgl: '2010-05-29', wali: 'Maman Abdurrahman', kontak: '081398765473' },
+      { nis: '2026034', nama: 'Tsabita Qonita', tgl: '2011-09-18', wali: 'Nugroho', kontak: '081398765474' },
+      { nis: '2026035', nama: 'Gibran Al-Mubarok', tgl: '2010-08-07', wali: 'Oki Setiawan', kontak: '081398765475' },
+      { nis: '2026036', nama: 'Humaira Azzahra', tgl: '2011-02-26', wali: 'Purnomo', kontak: '081398765476' },
+      { nis: '2026037', nama: 'Fathir Muhammad', tgl: '2010-04-03', wali: 'Qomarudin', kontak: '081398765477' },
+      { nis: '2026038', nama: 'Kayla Nadira', tgl: '2011-07-11', wali: 'Rizaldy', kontak: '081398765478' },
+      { nis: '2026039', nama: 'Haidar Ali', tgl: '2010-11-28', wali: 'Samsul Arifin', kontak: '081398765479' },
+      { nis: '2026040', nama: 'Alifa Nurul Izzah', tgl: '2011-12-15', wali: 'Tri Widodo', kontak: '081398765480' }
+    ];
+
+    const createdBerhalaqah = [];
+    for (const item of dataSantriBerhalaqah) {
+      let santriRecord = await Santri.findOne({ where: { nis: item.nis } });
+      if (!santriRecord) {
+        let userRecord = await User.findOne({ where: { username: item.nis } });
+        if (!userRecord) {
+          userRecord = await User.create({
+            username: item.nis,
+            password_hash: defaultSantriPassHash,
+            role: 'SANTRI',
+            nama_tampil: item.nama,
+            status: 'AKTIF',
+            wajib_ganti_sandi: false
+          });
+        }
+        santriRecord = await Santri.create({
+          pengguna_id: userRecord.id,
+          nis: item.nis,
+          nama_lengkap: item.nama,
+          tanggal_lahir: item.tgl,
+          angkatan: '2026',
+          halaqah_id: item.halaqah.id,
+          nama_wali: item.wali,
+          kontak_wali: item.kontak
+        });
+      }
+      createdBerhalaqah.push({ santri: santriRecord, halaqah: item.halaqah, ustadz: item.ustadz });
     }
+    console.log(`✅ 20 Santri terdaftar halaqah siap (${createdBerhalaqah.length} santri: 10 di Halaqah Al-Fatihah, 10 di Halaqah Al-Ikhlas).`);
+
+    let unassignedCount = 0;
+    for (const item of dataSantriBelumHalaqah) {
+      let santriRecord = await Santri.findOne({ where: { nis: item.nis } });
+      if (!santriRecord) {
+        let userRecord = await User.findOne({ where: { username: item.nis } });
+        if (!userRecord) {
+          userRecord = await User.create({
+            username: item.nis,
+            password_hash: defaultSantriPassHash,
+            role: 'SANTRI',
+            nama_tampil: item.nama,
+            status: 'AKTIF',
+            wajib_ganti_sandi: false
+          });
+        }
+        await Santri.create({
+          pengguna_id: userRecord.id,
+          nis: item.nis,
+          nama_lengkap: item.nama,
+          tanggal_lahir: item.tgl,
+          angkatan: '2026',
+          halaqah_id: null,
+          nama_wali: item.wali,
+          kontak_wali: item.kontak
+        });
+        unassignedCount++;
+      }
+    }
+    console.log(`✅ 20 Santri belum tergabung halaqah siap (${unassignedCount} baru ditambahkan, NIS 2026021 - 2026040).`);
+
+    const s1 = createdBerhalaqah[0].santri;
+    const s2 = createdBerhalaqah[1].santri;
 
     // 6. Seed Wali & Hubungkan ke Santri (FR-10, FR-11)
     let w1 = await Wali.findOne({ where: { nama_lengkap: 'Budi Santoso' } });
@@ -260,121 +302,149 @@ async function seedDatabase() {
       }
     });
 
-    // 8. Seed Setoran Hafalan Awal (FR-22, FR-24)
-    const setoranCount = await Setoran.count();
-    if (setoranCount === 0) {
-      console.log('📝 Menambahkan contoh setoran hafalan awal...');
-      await Setoran.bulkCreate([
-        {
-          santri_id: s1.id,
-          ustadz_id: u1.id,
-          tanggal: '2026-11-18',
-          jenis: 'ZIYADAH',
-          surah_awal: 78, // An-Naba'
-          ayat_awal: 1,
-          surah_akhir: 78,
-          ayat_akhir: 20,
-          jumlah_ayat: 20,
-          nilai_kelancaran: 92,
-          nilai_tajwid: 90,
-          nilai_makhraj: 94,
-          nilai_rata_rata: 92.0,
-          predikat: 'Mumtaz',
-          jumlah_kesalahan: 0,
-          status: 'LULUS',
-          catatan: 'Bacaan tartil, makhraj huruf sangat baik'
-        },
-        {
-          santri_id: s1.id,
-          ustadz_id: u1.id,
-          tanggal: '2026-11-20',
-          jenis: 'ZIYADAH',
-          surah_awal: 78,
-          ayat_awal: 21,
-          surah_akhir: 78,
-          ayat_akhir: 40,
-          jumlah_ayat: 20,
-          nilai_kelancaran: 86,
-          nilai_tajwid: 85,
-          nilai_makhraj: 88,
-          nilai_rata_rata: 86.3,
-          predikat: 'Jayyid Jiddan',
-          jumlah_kesalahan: 1,
-          status: 'LULUS',
-          catatan: 'Perhatikan ghunnah pada ayat 30'
-        },
-        {
-          santri_id: s1.id,
-          ustadz_id: u1.id,
-          tanggal: '2026-11-22',
-          jenis: 'SABQI',
-          surah_awal: 78,
-          ayat_awal: 1,
-          surah_akhir: 78,
-          ayat_akhir: 40,
-          jumlah_ayat: 40,
-          nilai_kelancaran: 95,
-          nilai_tajwid: 90,
-          nilai_makhraj: 92,
-          nilai_rata_rata: 92.3,
-          predikat: 'Mumtaz',
-          jumlah_kesalahan: 0,
-          status: 'LULUS',
-          catatan: 'Murajaah sabqi lancar dan memuaskan'
-        },
-        {
-          santri_id: s2.id,
-          ustadz_id: u1.id,
-          tanggal: '2026-11-21',
-          jenis: 'ZIYADAH',
-          surah_awal: 1, // Al-Fatihah
-          ayat_awal: 1,
-          surah_akhir: 1,
-          ayat_akhir: 7,
-          jumlah_ayat: 7,
-          nilai_kelancaran: 95,
-          nilai_tajwid: 95,
-          nilai_makhraj: 95,
-          nilai_rata_rata: 95.0,
-          predikat: 'Mumtaz',
-          jumlah_kesalahan: 0,
-          status: 'LULUS',
-          catatan: 'Al-Fatihah selesai dengan sempurna'
+    // 8. Seed Riwayat Setoran untuk SELURUH 20 Santri yang Terdaftar di Halaqah
+    const surahJuz30Pool = [
+      { nomor: 78, nama: 'An-Naba', maxAyat: 40 },
+      { nomor: 79, nama: 'An-Naziat', maxAyat: 46 },
+      { nomor: 80, nama: 'Abasa', maxAyat: 42 },
+      { nomor: 81, nama: 'At-Takwir', maxAyat: 29 },
+      { nomor: 82, nama: 'Al-Infitar', maxAyat: 19 },
+      { nomor: 83, nama: 'Al-Mutaffifin', maxAyat: 36 },
+      { nomor: 84, nama: 'Al-Insyiqaq', maxAyat: 25 },
+      { nomor: 85, nama: 'Al-Buruj', maxAyat: 22 },
+      { nomor: 86, nama: 'At-Tariq', maxAyat: 17 },
+      { nomor: 87, nama: 'Al-Ala', maxAyat: 19 }
+    ];
+
+    const hitungPredikatSeed = (avg) => {
+      if (avg >= 90) return 'Mumtaz';
+      if (avg >= 80) return 'Jayyid Jiddan';
+      if (avg >= 70) return 'Jayyid';
+      if (avg >= 60) return 'Maqbul';
+      return 'Perlu Diulang';
+    };
+
+    let totalSetoranBaru = 0;
+    for (let idx = 0; idx < createdBerhalaqah.length; idx++) {
+      const { santri, halaqah, ustadz } = createdBerhalaqah[idx];
+      const existingCount = await Setoran.count({ where: { santri_id: santri.id } });
+      if (existingCount === 0) {
+        const refSurah = surahJuz30Pool[idx % surahJuz30Pool.length];
+        const halfAyat = Math.max(5, Math.floor(refSurah.maxAyat / 2));
+
+        // Skor variatif agar peringkat & statistik realistis
+        const baseScore = 76 + ((idx * 3) % 20); // 76 - 95
+        const k1 = Math.min(98, baseScore);
+        const t1 = Math.min(98, baseScore - 1);
+        const m1 = Math.min(98, baseScore + 1);
+        const avg1 = Math.round(((k1 + t1 + m1) / 3) * 10) / 10;
+
+        const k2 = Math.min(98, baseScore + 2);
+        const t2 = Math.min(98, baseScore);
+        const m2 = Math.min(98, baseScore + 1);
+        const avg2 = Math.round(((k2 + t2 + m2) / 3) * 10) / 10;
+
+        await Setoran.bulkCreate([
+          {
+            santri_id: santri.id,
+            ustadz_id: ustadz.id,
+            tanggal: '2026-11-28',
+            jenis: 'ZIYADAH',
+            surah_awal: refSurah.nomor,
+            ayat_awal: 1,
+            surah_akhir: refSurah.nomor,
+            ayat_akhir: halfAyat,
+            jumlah_ayat: halfAyat,
+            nilai_kelancaran: k1,
+            nilai_tajwid: t1,
+            nilai_makhraj: m1,
+            nilai_rata_rata: avg1,
+            predikat: hitungPredikatSeed(avg1),
+            jumlah_kesalahan: avg1 >= 90 ? 0 : 1,
+            status: 'LULUS',
+            catatan: `Ziyadah Surah ${refSurah.nama} ayat 1-${halfAyat} baik dan lancar`
+          },
+          {
+            santri_id: santri.id,
+            ustadz_id: ustadz.id,
+            tanggal: '2026-12-01',
+            jenis: 'ZIYADAH',
+            surah_awal: refSurah.nomor,
+            ayat_awal: halfAyat + 1,
+            surah_akhir: refSurah.nomor,
+            ayat_akhir: refSurah.maxAyat,
+            jumlah_ayat: refSurah.maxAyat - halfAyat,
+            nilai_kelancaran: k2,
+            nilai_tajwid: t2,
+            nilai_makhraj: m2,
+            nilai_rata_rata: avg2,
+            predikat: hitungPredikatSeed(avg2),
+            jumlah_kesalahan: avg2 >= 90 ? 0 : 2,
+            status: 'LULUS',
+            catatan: `Lanjutan Surah ${refSurah.nama} tuntas, perhatikan panjang mad`
+          },
+          {
+            santri_id: santri.id,
+            ustadz_id: ustadz.id,
+            tanggal: '2026-12-03',
+            jenis: idx % 2 === 0 ? 'SABQI' : 'MANZIL',
+            surah_awal: refSurah.nomor,
+            ayat_awal: 1,
+            surah_akhir: refSurah.nomor,
+            ayat_akhir: refSurah.maxAyat,
+            jumlah_ayat: refSurah.maxAyat,
+            nilai_kelancaran: k2,
+            nilai_tajwid: t2,
+            nilai_makhraj: m2,
+            nilai_rata_rata: avg2,
+            predikat: hitungPredikatSeed(avg2),
+            jumlah_kesalahan: 0,
+            status: 'LULUS',
+            catatan: `Muraja'ah Surah ${refSurah.nama} mutqin dan stabil`
+          }
+        ]);
+        totalSetoranBaru += 3;
+      }
+
+      // 10. Seed Kehadiran untuk tiap santri yang terdaftar halaqah
+      await Kehadiran.findOrCreate({
+        where: { santri_id: santri.id, tanggal: '2026-12-03' },
+        defaults: {
+          halaqah_id: halaqah.id,
+          status: idx % 7 === 0 ? 'IZIN' : 'HADIR',
+          keterangan: idx % 7 === 0 ? 'Izin keperluan keluarga' : 'Hadir tepat waktu'
         }
-      ]);
-      console.log('✅ Setoran awal berhasil di-seed.');
+      });
     }
+    console.log(`✅ Riwayat setoran & kehadiran 20 santri halaqah siap (${totalSetoranBaru} setoran baru ditambahkan).`);
 
     // 9. Seed Target Hafalan (FR-34)
     await Target.findOrCreate({
       where: { tipe: 'SANTRI', subjek_id: s1.id },
       defaults: {
         periode_mulai: '2026-11-01',
-        periode_akhir: '2026-11-30',
+        periode_akhir: '2026-12-31',
         target_ayat: 100,
         target_halaman: 5,
         target_juz: 0.5
       }
     });
 
-    // 10. Seed Kehadiran (FR-36)
-    await Kehadiran.findOrCreate({
-      where: { santri_id: s1.id, tanggal: '2026-11-22' },
-      defaults: { halaqah_id: h1.id, status: 'HADIR', keterangan: 'Hadir tepat waktu' }
-    });
-    await Kehadiran.findOrCreate({
-      where: { santri_id: s2.id, tanggal: '2026-11-22' },
-      defaults: { halaqah_id: h1.id, status: 'HADIR', keterangan: 'Hadir tepat waktu' }
-    });
-
     console.log('🎉 SEEDING SELESAI DENGAN SUKSES!');
+    console.log('--------------------------------------------------');
+    console.log('Ringkasan Data Santri:');
+    console.log('- 20 Santri TERDAFTAR Halaqah (+ riwayat setoran): NIS 2026001 - 2026020');
+    console.log('  • Halaqah Al-Fatihah (Ustadz Ahmad)  : NIS 2026001 - 2026010');
+    console.log('  • Halaqah Al-Ikhlas  (Ustadz Hidayat): NIS 2026011 - 2026020');
+    console.log('- 20 Santri BELUM Halaqah (siap di-assign Admin) : NIS 2026021 - 2026040');
     console.log('--------------------------------------------------');
     console.log('Kredensial Login Tersedia:');
     console.log('1. Admin   : username: admin          | pass: admin1234');
-    console.log('2. Ustadz  : username: ustadz_ahmad   | pass: ustadz1234');
-    console.log('3. Santri  : username: 2026001        | pass: santri1234');
-    console.log('4. Wali    : username: wali_budi      | pass: wali1234');
-    console.log('5. Kode Reg: WALI-RZK2026 (Untuk pendaftaran wali baru)');
+    console.log('2. Ustadz 1: username: ustadz_ahmad   | pass: ustadz1234');
+    console.log('3. Ustadz 2: username: ustadz_hidayat | pass: ustadz1234');
+    console.log('4. Santri  : username: 2026001..2026040 | pass: santri1234');
+    console.log('5. Wali    : username: wali_budi      | pass: wali1234');
+    console.log('6. Kode Reg: WALI-RZK2026 (Untuk pendaftaran wali baru)');
     console.log('--------------------------------------------------');
   } catch (error) {
     console.error('❌ Terjadi kesalahan saat seeding:', error);

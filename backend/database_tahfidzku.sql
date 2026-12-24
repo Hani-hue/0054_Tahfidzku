@@ -171,6 +171,7 @@ CREATE TABLE IF NOT EXISTS `kehadiran` (
   `santri_id` INT NOT NULL,
   `halaqah_id` INT NOT NULL,
   `tanggal` DATE NOT NULL,
+  `sesi` VARCHAR(30) NOT NULL DEFAULT 'Ba''da Subuh',
   `status` ENUM('HADIR', 'IZIN', 'SAKIT', 'ALPA') NOT NULL DEFAULT 'HADIR',
   `keterangan` VARCHAR(255) NULL,
   `dibuat_pada` DATETIME DEFAULT CURRENT_TIMESTAMP,

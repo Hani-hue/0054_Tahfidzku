@@ -1,6 +1,25 @@
 const bcrypt = require('bcrypt');
 const { User, LogAktivitas } = require('../models');
 
+exports.getAllPengguna = async (req, res) => {
+  try {
+    const { role } = req.query;
+    const whereClause = {};
+    if (role) whereClause.role = role.toUpperCase();
+
+    const users = await User.findAll({
+      where: whereClause,
+      attributes: ['id', 'username', 'role', 'nama_tampil', 'status', 'wajib_ganti_sandi'],
+      order: [['nama_tampil', 'ASC']]
+    });
+
+    return res.json({ success: true, data: users });
+  } catch (error) {
+    console.error('getAllPengguna error:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil daftar pengguna' });
+  }
+};
+
 exports.resetPassword = async (req, res) => {
   try {
     const { id } = req.params;

@@ -19,6 +19,11 @@ const Kehadiran = sequelize.define('Kehadiran', {
     type: DataTypes.DATEONLY,
     allowNull: false
   },
+  sesi: {
+    type: DataTypes.STRING(30),
+    allowNull: false,
+    defaultValue: "Ba'da Subuh"
+  },
   status: {
     type: DataTypes.ENUM('HADIR', 'IZIN', 'SAKIT', 'ALPA'),
     allowNull: false,
