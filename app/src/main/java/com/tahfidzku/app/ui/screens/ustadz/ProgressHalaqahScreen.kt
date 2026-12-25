@@ -24,7 +24,7 @@ import com.tahfidzku.app.ui.navigation.Screen
 import com.tahfidzku.app.ui.theme.*
 import com.tahfidzku.app.ui.viewmodel.*
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ProgressHalaqahScreen(
     progressViewModel: ProgressViewModel,
@@ -39,6 +39,7 @@ fun ProgressHalaqahScreen(
     val perhatianState by progressViewModel.perluPerhatianState.collectAsState()
 
     var selectedHalaqahId by remember { mutableStateOf<Int?>(null) }
+    var halaqahDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         halaqahViewModel.loadHalaqah()
@@ -85,26 +86,40 @@ fun ProgressHalaqahScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Selector Halaqah (Multi-Halaqah Chip)
+            // 1. Selector Halaqah (Dropdown)
             if (halaqahListState is HalaqahListUiState.Success) {
                 val halaqahs = (halaqahListState as HalaqahListUiState.Success).list
-                if (halaqahs.size > 1) {
+                if (halaqahs.isNotEmpty()) {
+                    val currentHalaqah = halaqahs.find { it.id == selectedHalaqahId } ?: halaqahs.first()
                     item {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = "Pilih Halaqah:",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = TextMuted
+                        ExposedDropdownMenuBox(
+                            expanded = halaqahDropdownExpanded,
+                            onExpandedChange = { halaqahDropdownExpanded = !halaqahDropdownExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = "${currentHalaqah.nama} (Target Juz ${currentHalaqah.targetJuz ?: "-"})",
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Pilih Halaqah") },
+                                leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null, tint = PrimaryGreen) },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = halaqahDropdownExpanded) },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = SurfaceWhite,
+                                    unfocusedContainerColor = SurfaceWhite
+                                ),
+                                modifier = Modifier.fillMaxWidth().menuAnchor()
                             )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
+                            ExposedDropdownMenu(
+                                expanded = halaqahDropdownExpanded,
+                                onDismissRequest = { halaqahDropdownExpanded = false }
                             ) {
                                 halaqahs.forEach { h ->
-                                    FilterChip(
-                                        selected = h.id == selectedHalaqahId,
-                                        onClick = { selectedHalaqahId = h.id },
-                                        label = { Text(h.nama) }
+                                    DropdownMenuItem(
+                                        text = { Text("${h.nama} (Target Juz ${h.targetJuz ?: "-"})") },
+                                        onClick = {
+                                            selectedHalaqahId = h.id
+                                            halaqahDropdownExpanded = false
+                                        }
                                     )
                                 }
                             }

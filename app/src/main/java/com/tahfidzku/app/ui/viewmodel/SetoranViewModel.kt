@@ -28,9 +28,9 @@ data class InputSetoranFormState(
     val ayatAwal: Int = 1,
     val surahAkhir: Int = 78,
     val ayatAkhir: Int = 10,
-    val nilaiKelancaran: Int = 85,
-    val nilaiTajwid: Int = 85,
-    val nilaiMakhraj: Int = 85,
+    val nilaiKelancaran: Int = 0,
+    val nilaiTajwid: Int = 0,
+    val nilaiMakhraj: Int = 0,
     val jumlahKesalahan: Int = 0,
     val catatan: String = "",
     val errorAyat: String? = null
@@ -203,6 +203,47 @@ class SetoranViewModel(private val repository: SetoranRepository) : ViewModel() 
                 onSuccess()
             }.onFailure {
                 _actionState.value = FormActionUiState.Error(it.message ?: "Gagal mencatat setoran")
+            }
+        }
+    }
+
+    // Update keseluruhan data setoran (FR-26)
+    fun updateSetoran(
+        id: Int,
+        jenis: String,
+        surahAwal: Int,
+        ayatAwal: Int,
+        surahAkhir: Int,
+        ayatAkhir: Int,
+        nilaiKelancaran: Int,
+        nilaiTajwid: Int,
+        nilaiMakhraj: Int,
+        jumlahKesalahan: Int,
+        catatan: String?
+    ) {
+        val rataRata = (nilaiKelancaran + nilaiTajwid + nilaiMakhraj) / 3f
+        val statusOtomatis = if (rataRata >= 60f) "LULUS" else "ULANG"
+        viewModelScope.launch {
+            _actionState.value = FormActionUiState.Loading
+            val request = UpdateSetoranRequest(
+                jenis = jenis,
+                surahAwal = surahAwal,
+                ayatAwal = ayatAwal,
+                surahAkhir = surahAkhir,
+                ayatAkhir = ayatAkhir,
+                nilaiKelancaran = nilaiKelancaran,
+                nilaiTajwid = nilaiTajwid,
+                nilaiMakhraj = nilaiMakhraj,
+                jumlahKesalahan = jumlahKesalahan,
+                status = statusOtomatis,
+                catatan = catatan?.ifBlank { null }
+            )
+            val result = repository.updateSetoran(id, request)
+            result.onSuccess {
+                _actionState.value = FormActionUiState.Success("Setoran berhasil diperbarui (${it.predikat})")
+                loadSetoran()
+            }.onFailure {
+                _actionState.value = FormActionUiState.Error(it.message ?: "Gagal memperbarui setoran")
             }
         }
     }
