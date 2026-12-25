@@ -9,8 +9,6 @@
 
 **Tahfidzku** adalah aplikasi mobile Android berbasis klien-server yang dirancang khusus untuk pondok pesantren tahfidz guna mengelola, mencatat, dan memantau progres setoran hafalan Al-Qur'an santri secara terstruktur, digital, dan transparan.
 
-Proyek ini dibangun selaras 100% dengan **Software Requirements Specification (SRS) Versi 1.1** dan memenuhi seluruh kriteria kelulusan **Pedoman Project Akhir Pengembangan Aplikasi Mobile (PAM) 2026**.
-
 > 📦 **Informasi Repositori GitHub Resmi (PAM 2026):**
 > - **Mobile Repository:** `0054_Tahfidzku` (Status: **PUBLIC** — memuat seluruh 32+ commit riwayat progress mingguan)
 > - **API Repository:** `0054_API_Tahfidzku` (Status: **PUBLIC** — repositori terpisah khusus server REST API Node.js Express + MySQL)
