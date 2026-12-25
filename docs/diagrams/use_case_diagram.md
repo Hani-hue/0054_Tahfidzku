@@ -161,6 +161,161 @@ flowchart TB
     UC_AlertPerhatian -.->|<<extend>>| UC_ProgresHalaqah
 ```
 
+### 3.2 Diagram Use Case (Format PlantUML)
+
+Salin kode di bawah ini ke editor PlantUML (misal: [PlantText](https://www.planttext.com/) atau ekstensi PlantUML di VS Code / Android Studio):
+
+```plantuml
+@startuml
+!theme plain
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam monochrome false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam arrowColor #2C3E50
+skinparam actorStyle awesome
+
+skinparam actor {
+    BackgroundColor #E8F5E9
+    BorderColor #2E7D32
+}
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #1E88E5
+    ArrowColor #2C3E50
+}
+
+left to right direction
+
+' --- Definisi Aktor ---
+actor "Pengguna\n(Base User)" as User
+actor "Admin" as Admin
+actor "Ustadz" as Ustadz
+actor "Santri" as Santri
+actor "Wali Santri" as Wali
+
+' --- Relasi Generalisasi Aktor ---
+Admin --|> User
+Ustadz --|> User
+Santri --|> User
+Wali --|> User
+
+' --- Batasan Sistem Aplikasi TahfidzKu ---
+rectangle "Batasan Sistem: Aplikasi TahfidzKu" {
+
+    package "1. Autentikasi & Akun" {
+        usecase "UC-01: Login & Autentikasi JWT" as UC_Login
+        usecase "UC-02: Logout Sesi" as UC_Logout
+        usecase "UC-03: Ganti Kata Sandi" as UC_GantiPassword
+        usecase "UC-04: Lihat Profil Pengguna" as UC_Profil
+        usecase "UC-05: Ganti Sandi Wajib\n(Login Perdana)" as UC_WajibSandi
+        usecase "UC-06: Kunci Akun Otomatis\n(5x Gagal Sandi)" as UC_KunciAkun
+        usecase "UC-07: Registrasi Mandiri\nAkun Wali" as UC_RegisterWali
+        usecase "UC-08: Reset Kata Sandi\nPengguna" as UC_ResetPassword
+        usecase "UC-09: Ubah Status Akun\n(Aktif/Nonaktif)" as UC_UpdateStatus
+    }
+
+    package "2. Master Data (Admin)" {
+        usecase "UC-10: Kelola Data Santri\n(CRUD)" as UC_KelolaSantri
+        usecase "UC-11: Impor Data Santri\nvia CSV" as UC_ImportSantri
+        usecase "UC-12: Kelola Data Ustadz\n(CRUD)" as UC_KelolaUstadz
+        usecase "UC-13: Kelola Halaqah\n& Target Juz" as UC_KelolaHalaqah
+        usecase "UC-14: Penempatan Santri\nke Halaqah" as UC_AssignSantri
+        usecase "UC-15: Kelola Kode Undangan\nWali (OTP)" as UC_KelolaUndangan
+    }
+
+    package "3. Setoran & Penilaian" {
+        usecase "UC-16: Catat Setoran Baru\n(Ziyadah)" as UC_SetoranZiyadah
+        usecase "UC-17: Catat Setoran Muroja'ah\n(Sabqi / Manzil)" as UC_SetoranMurojaah
+        usecase "UC-18: Kalkulasi Nilai &\nPredikat Otomatis" as UC_KalkulasiNilai
+        usecase "UC-19: Validasi Rentang\nSurah & Ayat" as UC_ValidasiAyat
+        usecase "UC-20: Lihat Riwayat Setoran" as UC_RiwayatSetoran
+        usecase "UC-21: Ubah / Hapus Setoran\n(Soft Delete)" as UC_EditHapusSetoran
+    }
+
+    package "4. Presensi Kehadiran" {
+        usecase "UC-22: Input Presensi Sesi\nHalaqah (Batch)" as UC_InputPresensi
+        usecase "UC-23: Pilih Tanggal Sesi\n(DatePicker)" as UC_PilihTanggal
+        usecase "UC-24: Lihat Rekapitulasi\nKehadiran" as UC_RekapKehadiran
+    }
+
+    package "5. Monitoring, Progres & Rapor" {
+        usecase "UC-25: Kelola Target Hafalan\n(Santri/Halaqah)" as UC_TargetHafalan
+        usecase "UC-26: Pantau Rekap Progres\nHalaqah" as UC_ProgresHalaqah
+        usecase "UC-27: Peringatan Belum Setor\n> 7 Hari (Alert)" as UC_AlertPerhatian
+        usecase "UC-28: Lihat Visualisasi\nPeta 30 Juz" as UC_Peta30Juz
+        usecase "UC-29: Pantau Peringkat Santri\nSe-Halaqah (Leaderboard)" as UC_PeringkatHalaqah
+        usecase "UC-30: Ekspor Rapor\nPDF & CSV" as UC_EksporRapor
+        usecase "UC-31: Kelola Berkas Laporan\nLokal (Share)" as UC_KelolaBerkas
+        usecase "UC-32: Tambah Tautan Santri Baru\n(Multi-Anak)" as UC_TambahAnak
+    }
+}
+
+' --- Relasi Aktor ke Use Case ---
+' Pengguna (Base User)
+User -- UC_Login
+User -- UC_Logout
+User -- UC_GantiPassword
+User -- UC_Profil
+
+' Admin
+Admin -- UC_ResetPassword
+Admin -- UC_UpdateStatus
+Admin -- UC_KelolaSantri
+Admin -- UC_KelolaUstadz
+Admin -- UC_KelolaHalaqah
+Admin -- UC_AssignSantri
+Admin -- UC_KelolaUndangan
+Admin -- UC_TargetHafalan
+Admin -- UC_EksporRapor
+Admin -- UC_KelolaBerkas
+
+' Ustadz
+Ustadz -- UC_SetoranZiyadah
+Ustadz -- UC_SetoranMurojaah
+Ustadz -- UC_RiwayatSetoran
+Ustadz -- UC_EditHapusSetoran
+Ustadz -- UC_InputPresensi
+Ustadz -- UC_RekapKehadiran
+Ustadz -- UC_ProgresHalaqah
+Ustadz -- UC_Peta30Juz
+Ustadz -- UC_TargetHafalan
+
+' Santri
+Santri -- UC_Peta30Juz
+Santri -- UC_RiwayatSetoran
+Santri -- UC_PeringkatHalaqah
+Santri -- UC_EksporRapor
+Santri -- UC_KelolaBerkas
+
+' Wali Santri
+Wali -- UC_RegisterWali
+Wali -- UC_TambahAnak
+Wali -- UC_Peta30Juz
+Wali -- UC_RiwayatSetoran
+Wali -- UC_RekapKehadiran
+
+' --- Relasi <<include>> (Wajib Dijalankan) ---
+UC_Login .> UC_Profil : <<include>>
+UC_SetoranZiyadah .> UC_ValidasiAyat : <<include>>
+UC_SetoranZiyadah .> UC_KalkulasiNilai : <<include>>
+UC_SetoranMurojaah .> UC_ValidasiAyat : <<include>>
+UC_SetoranMurojaah .> UC_KalkulasiNilai : <<include>>
+UC_InputPresensi .> UC_PilihTanggal : <<include>>
+UC_RegisterWali .> UC_KelolaUndangan : <<include>>
+UC_TambahAnak .> UC_KelolaUndangan : <<include>>
+
+' --- Relasi <<extend>> (Kondisional / Opsional) ---
+UC_WajibSandi .> UC_Login : <<extend>>
+UC_KunciAkun .> UC_Login : <<extend>>
+UC_ImportSantri .> UC_KelolaSantri : <<extend>>
+UC_AlertPerhatian .> UC_ProgresHalaqah : <<extend>>
+
+@enduml
+```
+
 ---
 
 ## 4. Matriks Hak Akses Peran (Role-Based Access Control)

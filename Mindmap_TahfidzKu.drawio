@@ -1,0 +1,141 @@
+<mxfile host="app.diagrams.net" modified="2026-12-05T02:12:00.000Z" agent="TahfidzKu" version="24.0.0" type="device">
+  <diagram id="mindmap-tahfidzku" name="Mindmap Fitur TahfidzKu">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== ROOT ==================== -->
+        <mxCell id="root" value="&lt;b&gt;Tahfidzku&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#2C3E50;strokeColor=#1A252F;strokeWidth=2.5;fontColor=#FFFFFF;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="635" y="435" width="160" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CABANG 1 (KIRI ATAS): AUTENTIKASI & AKUN ==================== -->
+        <mxCell id="b1" value="&lt;b&gt;Autentikasi &amp; Akun&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#117864;strokeColor=#0E6251;strokeWidth=2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="360" y="215" width="195" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_1" value="Login JWT &amp; Refresh Token" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#117864;strokeWidth=1.5;fontColor=#0E6251;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="130" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_2" value="Proteksi Lockout 5x Gagal" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#117864;strokeWidth=1.5;fontColor=#0E6251;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="185" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_3" value="Registrasi Mandiri Wali" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#117864;strokeWidth=1.5;fontColor=#0E6251;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="240" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_4" value="Ganti Kata Sandi &amp; Profil" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#117864;strokeWidth=1.5;fontColor=#0E6251;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="295" width="225" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CABANG 2 (KIRI BAWAH): MASTER DATA PESANTREN ==================== -->
+        <mxCell id="b2" value="&lt;b&gt;Master Data Pesantren&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#1B4F72;strokeColor=#154360;strokeWidth=2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="360" y="615" width="195" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_1" value="CRUDS Santri &amp; Impor CSV" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#1B4F72;strokeWidth=1.5;fontColor=#154360;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="530" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_2" value="CRUDS Ustadz &amp; Penugasan" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#1B4F72;strokeWidth=1.5;fontColor=#154360;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="585" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_3" value="CRUDS Halaqah &amp; Jadwal" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#1B4F72;strokeWidth=1.5;fontColor=#154360;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="640" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_4" value="Kode Undangan Relasi Wali" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#1B4F72;strokeWidth=1.5;fontColor=#154360;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="695" width="225" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CABANG 3 (KANAN ATAS): SETORAN & PENILAIAN ==================== -->
+        <mxCell id="b3" value="&lt;b&gt;Setoran &amp; Penilaian&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#1E8449;strokeColor=#145A32;strokeWidth=2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="880" y="135" width="195" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b3_1" value="Wizard 4 Langkah" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EAFAF1;strokeColor=#1E8449;strokeWidth=1.5;fontColor=#145A32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="45" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b3_2" value="Validasi 114 Surah &amp; Ayat" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EAFAF1;strokeColor=#1E8449;strokeWidth=1.5;fontColor=#145A32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="92" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b3_3" value="Skor Otomatis 3 Aspek" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EAFAF1;strokeColor=#1E8449;strokeWidth=1.5;fontColor=#145A32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="139" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b3_4" value="Predikat &amp; Catatan Tajwid" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EAFAF1;strokeColor=#1E8449;strokeWidth=1.5;fontColor=#145A32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="186" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b3_5" value="Riwayat &amp; Koreksi Setoran" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#EAFAF1;strokeColor=#1E8449;strokeWidth=1.5;fontColor=#145A32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="233" width="225" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CABANG 4 (KANAN TENGAH): PRESENSI & MONITORING ==================== -->
+        <mxCell id="b4" value="&lt;b&gt;Presensi &amp; Monitoring&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#B9770E;strokeColor=#7E5109;strokeWidth=2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="880" y="450" width="195" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b4_1" value="Presensi Batch Halaqah" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#B9770E;strokeWidth=1.5;fontColor=#7E5109;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="360" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b4_2" value="DatePicker Sesi" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#B9770E;strokeWidth=1.5;fontColor=#7E5109;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="407" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b4_3" value="Peta 30 Juz Interaktif" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#B9770E;strokeWidth=1.5;fontColor=#7E5109;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="454" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b4_4" value="Peringkat Capaian Halaqah" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#B9770E;strokeWidth=1.5;fontColor=#7E5109;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="501" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b4_5" value="Target Hafalan Periodik" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#B9770E;strokeWidth=1.5;fontColor=#7E5109;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="548" width="225" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CABANG 5 (KANAN BAWAH): LAPORAN & BERKAS LOKAL ==================== -->
+        <mxCell id="b5" value="&lt;b&gt;Laporan &amp; Berkas Lokal&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#6C3483;strokeColor=#4A235A;strokeWidth=2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="880" y="750" width="195" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b5_1" value="Cetak Rapor Tahfidz PDF" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F5EEF8;strokeColor=#6C3483;strokeWidth=1.5;fontColor=#4A235A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="675" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b5_2" value="Ekspor Data Hafalan CSV" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F5EEF8;strokeColor=#6C3483;strokeWidth=1.5;fontColor=#4A235A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="725" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b5_3" value="Manajemen File Lokal" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F5EEF8;strokeColor=#6C3483;strokeWidth=1.5;fontColor=#4A235A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="775" width="225" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b5_4" value="Android Share Sheet" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F5EEF8;strokeColor=#6C3483;strokeWidth=1.5;fontColor=#4A235A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="825" width="225" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== GARIS ROOT -> CABANG UTAMA ==================== -->
+        <mxCell id="e_r_b1" style="curved=1;endArrow=none;html=1;strokeColor=#117864;strokeWidth=2.5;" edge="1" parent="1" source="root" target="b1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_r_b2" style="curved=1;endArrow=none;html=1;strokeColor=#1B4F72;strokeWidth=2.5;" edge="1" parent="1" source="root" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_r_b3" style="curved=1;endArrow=none;html=1;strokeColor=#1E8449;strokeWidth=2.5;" edge="1" parent="1" source="root" target="b3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_r_b4" style="curved=1;endArrow=none;html=1;strokeColor=#B9770E;strokeWidth=2.5;" edge="1" parent="1" source="root" target="b4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_r_b5" style="curved=1;endArrow=none;html=1;strokeColor=#6C3483;strokeWidth=2.5;" edge="1" parent="1" source="root" target="b5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ==================== GARIS CABANG -> SUB-FITUR ==================== -->
+        <mxCell id="e_b1_1" style="curved=1;endArrow=none;html=1;strokeColor=#117864;strokeWidth=1.5;" edge="1" parent="1" source="b1" target="b1_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b1_2" style="curved=1;endArrow=none;html=1;strokeColor=#117864;strokeWidth=1.5;" edge="1" parent="1" source="b1" target="b1_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b1_3" style="curved=1;endArrow=none;html=1;strokeColor=#117864;strokeWidth=1.5;" edge="1" parent="1" source="b1" target="b1_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b1_4" style="curved=1;endArrow=none;html=1;strokeColor=#117864;strokeWidth=1.5;" edge="1" parent="1" source="b1" target="b1_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_b2_1" style="curved=1;endArrow=none;html=1;strokeColor=#1B4F72;strokeWidth=1.5;" edge="1" parent="1" source="b2" target="b2_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b2_2" style="curved=1;endArrow=none;html=1;strokeColor=#1B4F72;strokeWidth=1.5;" edge="1" parent="1" source="b2" target="b2_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b2_3" style="curved=1;endArrow=none;html=1;strokeColor=#1B4F72;strokeWidth=1.5;" edge="1" parent="1" source="b2" target="b2_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b2_4" style="curved=1;endArrow=none;html=1;strokeColor=#1B4F72;strokeWidth=1.5;" edge="1" parent="1" source="b2" target="b2_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_b3_1" style="curved=1;endArrow=none;html=1;strokeColor=#1E8449;strokeWidth=1.5;" edge="1" parent="1" source="b3" target="b3_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b3_2" style="curved=1;endArrow=none;html=1;strokeColor=#1E8449;strokeWidth=1.5;" edge="1" parent="1" source="b3" target="b3_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b3_3" style="curved=1;endArrow=none;html=1;strokeColor=#1E8449;strokeWidth=1.5;" edge="1" parent="1" source="b3" target="b3_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b3_4" style="curved=1;endArrow=none;html=1;strokeColor=#1E8449;strokeWidth=1.5;" edge="1" parent="1" source="b3" target="b3_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b3_5" style="curved=1;endArrow=none;html=1;strokeColor=#1E8449;strokeWidth=1.5;" edge="1" parent="1" source="b3" target="b3_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_b4_1" style="curved=1;endArrow=none;html=1;strokeColor=#B9770E;strokeWidth=1.5;" edge="1" parent="1" source="b4" target="b4_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b4_2" style="curved=1;endArrow=none;html=1;strokeColor=#B9770E;strokeWidth=1.5;" edge="1" parent="1" source="b4" target="b4_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b4_3" style="curved=1;endArrow=none;html=1;strokeColor=#B9770E;strokeWidth=1.5;" edge="1" parent="1" source="b4" target="b4_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b4_4" style="curved=1;endArrow=none;html=1;strokeColor=#B9770E;strokeWidth=1.5;" edge="1" parent="1" source="b4" target="b4_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b4_5" style="curved=1;endArrow=none;html=1;strokeColor=#B9770E;strokeWidth=1.5;" edge="1" parent="1" source="b4" target="b4_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_b5_1" style="curved=1;endArrow=none;html=1;strokeColor=#6C3483;strokeWidth=1.5;" edge="1" parent="1" source="b5" target="b5_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b5_2" style="curved=1;endArrow=none;html=1;strokeColor=#6C3483;strokeWidth=1.5;" edge="1" parent="1" source="b5" target="b5_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b5_3" style="curved=1;endArrow=none;html=1;strokeColor=#6C3483;strokeWidth=1.5;" edge="1" parent="1" source="b5" target="b5_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b5_4" style="curved=1;endArrow=none;html=1;strokeColor=#6C3483;strokeWidth=1.5;" edge="1" parent="1" source="b5" target="b5_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
