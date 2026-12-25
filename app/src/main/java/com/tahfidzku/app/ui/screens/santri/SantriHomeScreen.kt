@@ -23,6 +23,8 @@ import com.tahfidzku.app.ui.navigation.Screen
 import com.tahfidzku.app.ui.theme.*
 import com.tahfidzku.app.ui.viewmodel.AuthViewModel
 import com.tahfidzku.app.ui.viewmodel.ExportActionState
+import com.tahfidzku.app.ui.viewmodel.KehadiranListUiState
+import com.tahfidzku.app.ui.viewmodel.KehadiranViewModel
 import com.tahfidzku.app.ui.viewmodel.LaporanListUiState
 import com.tahfidzku.app.ui.viewmodel.LaporanViewModel
 import com.tahfidzku.app.ui.viewmodel.ProgressUiState
@@ -35,18 +37,21 @@ fun SantriHomeScreen(
     authViewModel: AuthViewModel,
     laporanViewModel: LaporanViewModel,
     santriViewModel: SantriViewModel? = null,
+    kehadiranViewModel: KehadiranViewModel? = null,
     onNavigate: (String) -> Unit
 ) {
     val session by authViewModel.userSession.collectAsState()
     val progressState by progressViewModel.progressState.collectAsState()
     val exportState by laporanViewModel.exportState.collectAsState()
     val laporanListState by laporanViewModel.listState.collectAsState()
+    val kehadiranState = kehadiranViewModel?.rekapListState?.collectAsState()?.value
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(session) {
         val santriId = session?.santriId ?: 1
         progressViewModel.loadSantriProgress(santriId)
         laporanViewModel.loadLaporan()
+        kehadiranViewModel?.loadSantriKehadiran(santriId)
     }
 
     LaunchedEffect(exportState) {
@@ -244,6 +249,107 @@ fun SantriHomeScreen(
                         Icon(Icons.Default.AutoStories, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("Buka Visualisasi Peta 30 Juz", fontWeight = FontWeight.Bold)
+                    }
+
+                    // --- Presensi Kehadiran Saya (Hadir / Izin / Sakit / Alpa + Riwayat Sesi) ---
+                    Text(
+                        text = "Presensi Kehadiran Saya",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    when (val kState = kehadiranState) {
+                        is KehadiranListUiState.Success -> {
+                            val rekap = kState.rekap
+                            val totalSesi = (rekap?.hadir ?: 0) + (rekap?.izin ?: 0) + (rekap?.sakit ?: 0) + (rekap?.alpa ?: 0)
+                            val persenHadir = if (totalSesi > 0) ((rekap?.hadir ?: 0) * 100) / totalSesi else 0
+
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                shape = MaterialTheme.shapes.medium,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Tingkat Kehadiran", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                        Text("$persenHadir% ($totalSesi Sesi)", color = PrimaryGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceAround
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("Hadir", style = MaterialTheme.typography.labelSmall, color = StatusSuccess)
+                                            Text("${rekap?.hadir ?: 0}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        }
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("Izin", style = MaterialTheme.typography.labelSmall, color = StatusWarning)
+                                            Text("${rekap?.izin ?: 0}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        }
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("Sakit", style = MaterialTheme.typography.labelSmall, color = StatusInfo)
+                                            Text("${rekap?.sakit ?: 0}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        }
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("Alpa", style = MaterialTheme.typography.labelSmall, color = StatusError)
+                                            Text("${rekap?.alpa ?: 0}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                        }
+                                    }
+
+                                    if (kState.list.isNotEmpty()) {
+                                        HorizontalDivider()
+                                        Text(
+                                            text = "Riwayat Presensi Terbaru",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = TextMuted
+                                        )
+                                        kState.list.take(5).forEach { absen ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column {
+                                                    Text(absen.tanggal, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                                    Text(absen.sesi, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                                }
+                                                StatusBadge(status = absen.status)
+                                            }
+                                        }
+                                    } else {
+                                        Text(
+                                            text = "Belum ada catatan presensi.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = TextMuted
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        is KehadiranListUiState.Error -> {
+                            Text(kState.message, style = MaterialTheme.typography.bodySmall, color = StatusError)
+                        }
+                        else -> {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                shape = MaterialTheme.shapes.medium,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "Memuat data presensi kehadiran...",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted,
+                                    modifier = Modifier.padding(14.dp)
+                                )
+                            }
+                        }
                     }
 
                     // --- Perbandingan Progress dengan Santri Halaqah yang Sama ---

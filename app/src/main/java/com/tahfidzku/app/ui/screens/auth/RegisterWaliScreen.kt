@@ -85,35 +85,71 @@ fun RegisterWaliScreen(
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    var errKode by remember { mutableStateOf<String?>(null) }
+                    var errNama by remember { mutableStateOf<String?>(null) }
+                    var errKontak by remember { mutableStateOf<String?>(null) }
+                    var errUsername by remember { mutableStateOf<String?>(null) }
+                    var errPassword by remember { mutableStateOf<String?>(null) }
+
                     AppTextField(
                         value = kodeUndangan,
-                        onValueChange = { kodeUndangan = it.uppercase() },
-                        label = "Kode Undangan (cth: WALI-001A9F)"
+                        onValueChange = {
+                            kodeUndangan = it.uppercase().replace(" ", "")
+                            errKode = if (kodeUndangan.isBlank()) "Kode undangan wajib diisi" else null
+                        },
+                        label = "Kode Undangan (cth: WALI-RZK2026)",
+                        error = errKode
                     )
 
                     AppTextField(
                         value = nama,
-                        onValueChange = { nama = it },
-                        label = "Nama Lengkap Wali"
+                        onValueChange = {
+                            nama = it
+                            errNama = if (it.isBlank()) "Nama lengkap wajib diisi" else null
+                        },
+                        label = "Nama Lengkap Wali",
+                        error = errNama
                     )
 
                     AppTextField(
                         value = kontak,
-                        onValueChange = { kontak = it },
+                        onValueChange = { raw ->
+                            val digits = raw.filter(Char::isDigit).take(15)
+                            kontak = digits
+                            errKontak = when {
+                                digits.isBlank() -> "Nomor WhatsApp wajib diisi"
+                                digits.length < 10 -> "Nomor HP minimal 10 digit angka"
+                                else -> null
+                            }
+                        },
                         label = "Nomor WhatsApp / Kontak",
+                        error = errKontak,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                     )
 
                     AppTextField(
                         value = username,
-                        onValueChange = { username = it },
-                        label = "Username Pilihan"
+                        onValueChange = { raw ->
+                            val clean = raw.replace(" ", "")
+                            username = clean
+                            errUsername = when {
+                                clean.isBlank() -> "Username wajib diisi"
+                                clean.length < 4 -> "Username minimal 4 karakter tanpa spasi"
+                                else -> null
+                            }
+                        },
+                        label = "Username Pilihan",
+                        error = errUsername
                     )
 
                     AppTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = {
+                            password = it
+                            errPassword = if (it.length < 8) "Kata sandi minimal 8 karakter" else null
+                        },
                         label = "Kata Sandi (min. 8 karakter)",
+                        error = errPassword,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                     )
@@ -130,7 +166,15 @@ fun RegisterWaliScreen(
 
                     Button(
                         onClick = {
-                            viewModel.registerWali(kodeUndangan, nama, kontak, username, password)
+                            var valid = true
+                            if (kodeUndangan.isBlank()) { errKode = "Kode undangan wajib diisi"; valid = false }
+                            if (nama.isBlank()) { errNama = "Nama lengkap wajib diisi"; valid = false }
+                            if (kontak.length < 10) { errKontak = "Nomor HP minimal 10 digit angka"; valid = false }
+                            if (username.length < 4) { errUsername = "Username minimal 4 karakter tanpa spasi"; valid = false }
+                            if (password.length < 8) { errPassword = "Kata sandi minimal 8 karakter"; valid = false }
+                            if (valid) {
+                                viewModel.registerWali(kodeUndangan, nama.trim(), kontak.trim(), username.trim(), password)
+                            }
                         },
                         enabled = registerState !is AuthUiState.Loading,
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen),

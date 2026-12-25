@@ -53,15 +53,6 @@ fun WaliHomeScreen(
                 role = "WALI",
                 onNavigate = onNavigate
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onNavigate(Screen.TambahAnak.route) },
-                containerColor = PrimaryGreen,
-                contentColor = SurfaceWhite
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Anak")
-            }
         }
     ) { innerPadding ->
         Column(

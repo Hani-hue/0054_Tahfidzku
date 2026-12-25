@@ -1,6 +1,9 @@
 package com.tahfidzku.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -32,6 +35,14 @@ fun TahfidzkuNavHost(
     val progressViewModel: ProgressViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val laporanViewModel: LaporanViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val berkasViewModel: BerkasViewModel = viewModel(factory = PenyediaViewModel.Factory)
+
+    // Isolasi folder berkas lokal per akun pengguna (Admin / Ustadz / Santri / Wali tidak saling bercampur)
+    val currentSession by authViewModel.userSession.collectAsState()
+    LaunchedEffect(currentSession) {
+        val ownerKey = currentSession?.let { "${it.role.lowercase()}_${it.userId}" } ?: "default"
+        berkasViewModel.setActiveOwner(ownerKey)
+        laporanViewModel.setActiveOwner(ownerKey)
+    }
 
     fun navigateByRole(role: String) {
         val destination = when (role.uppercase()) {
@@ -133,6 +144,9 @@ fun TahfidzkuNavHost(
         composable(Screen.KelolaSantri.route) {
             KelolaSantriScreen(
                 viewModel = santriViewModel,
+                onResetSandi = { userId, onDone ->
+                    laporanViewModel.resetPasswordUser(userId, onDone)
+                },
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToForm = { santriId ->
                     navController.navigate(Screen.FormSantri.createRoute(santriId))
@@ -161,6 +175,9 @@ fun TahfidzkuNavHost(
         composable(Screen.KelolaUstadz.route) {
             KelolaUstadzScreen(
                 viewModel = ustadzViewModel,
+                onResetSandi = { userId, onDone ->
+                    laporanViewModel.resetPasswordUser(userId, onDone)
+                },
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToForm = { ustadzId ->
                     navController.navigate(Screen.FormUstadz.createRoute(ustadzId))
@@ -224,6 +241,10 @@ fun TahfidzkuNavHost(
         composable(Screen.AdminLaporan.route) {
             AdminLaporanScreen(
                 viewModel = laporanViewModel,
+                halaqahViewModel = halaqahViewModel,
+                progressViewModel = progressViewModel,
+                kehadiranViewModel = kehadiranViewModel,
+                santriViewModel = santriViewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToBerkas = { navController.navigate(Screen.BerkasLaporan.route) },
                 onNavigate = { route -> navController.navigate(route) }
@@ -234,6 +255,8 @@ fun TahfidzkuNavHost(
         composable(Screen.UstadzHome.route) {
             UstadzHomeScreen(
                 santriViewModel = santriViewModel,
+                halaqahViewModel = halaqahViewModel,
+                progressViewModel = progressViewModel,
                 authViewModel = authViewModel,
                 onNavigate = { route -> navController.navigate(route) }
             )
@@ -252,6 +275,7 @@ fun TahfidzkuNavHost(
                 initialSantriId = santriId,
                 setoranViewModel = setoranViewModel,
                 santriViewModel = santriViewModel,
+                halaqahViewModel = halaqahViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
@@ -293,6 +317,7 @@ fun TahfidzkuNavHost(
                 authViewModel = authViewModel,
                 laporanViewModel = laporanViewModel,
                 santriViewModel = santriViewModel,
+                kehadiranViewModel = kehadiranViewModel,
                 onNavigate = { route -> navController.navigate(route) }
             )
         }
