@@ -137,11 +137,16 @@ fun FormSantriScreen(
 
                     AppTextField(
                         value = nis,
-                        onValueChange = {
-                            nis = it
-                            errorNis = if (it.isBlank()) "NIS tidak boleh kosong *" else null
+                        onValueChange = { raw ->
+                            val digits = raw.filter(Char::isDigit).take(15)
+                            nis = digits
+                            errorNis = when {
+                                digits.isBlank() -> "NIS tidak boleh kosong *"
+                                digits.length < 4 -> "NIS minimal 4 digit angka"
+                                else -> null
+                            }
                         },
-                        label = "NIS (Nomor Induk Santri) *",
+                        label = "NIS (Nomor Induk Santri - Angka) *",
                         error = errorNis,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
@@ -158,13 +163,19 @@ fun FormSantriScreen(
 
                     AppTextField(
                         value = angkatan,
-                        onValueChange = {
-                            angkatan = it
-                            errorAngkatan = if (it.isBlank()) "Angkatan / kelas wajib diisi *" else null
+                        onValueChange = { raw ->
+                            val digits = raw.filter(Char::isDigit).take(4)
+                            angkatan = digits
+                            errorAngkatan = when {
+                                digits.isBlank() -> "Angkatan wajib diisi *"
+                                digits.length != 4 -> "Angkatan harus 4 digit tahun (cth: 2026)"
+                                else -> null
+                            }
                         },
-                        label = "Angkatan / Kelas *",
+                        label = "Angkatan (4 Digit Tahun) *",
                         placeholder = "2026",
-                        error = errorAngkatan
+                        error = errorAngkatan,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
 
                     // Kolom Pemilih Tanggal Lahir dengan Dialog Kalender
@@ -263,15 +274,28 @@ fun FormSantriScreen(
 
                     AppTextField(
                         value = kontakWali,
-                        onValueChange = {
-                            kontakWali = it
-                            errorKontakWali = if (it.isBlank()) "Nomor kontak / WhatsApp wali wajib diisi *" else null
+                        onValueChange = { raw ->
+                            val digits = raw.filter(Char::isDigit).take(15)
+                            kontakWali = digits
+                            errorKontakWali = when {
+                                digits.isBlank() -> "Nomor kontak / WhatsApp wali wajib diisi *"
+                                digits.length < 10 -> "Nomor HP minimal 10 digit angka"
+                                else -> null
+                            }
                         },
                         label = "Nomor Kontak / WhatsApp Wali *",
                         placeholder = "081234567890",
                         error = errorKontakWali,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                     )
+
+                    if (!isEdit) {
+                        Text(
+                            text = "Info Akun Otomatis: Username = NIS, Kata sandi awal = Tanggal Lahir (DDMMYYYY, misal 12042010).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PrimaryGreen
+                        )
+                    }
 
                     if (formState is FormActionUiState.Error) {
                         Text(
@@ -287,16 +311,16 @@ fun FormSantriScreen(
                         onClick = {
                             var valid = true
 
-                            if (nis.isBlank()) {
-                                errorNis = "NIS wajib diisi"
+                            if (nis.isBlank() || nis.length < 4) {
+                                errorNis = "NIS wajib diisi minimal 4 digit angka"
                                 valid = false
                             }
                             if (nama.isBlank()) {
                                 errorNama = "Nama lengkap wajib diisi"
                                 valid = false
                             }
-                            if (angkatan.isBlank()) {
-                                errorAngkatan = "Angkatan / kelas wajib diisi"
+                            if (angkatan.length != 4) {
+                                errorAngkatan = "Angkatan harus 4 digit tahun (cth: 2026)"
                                 valid = false
                             }
                             if (tanggalLahir.isBlank()) {
@@ -311,8 +335,8 @@ fun FormSantriScreen(
                                 errorNamaWali = "Nama orang tua / wali wajib diisi"
                                 valid = false
                             }
-                            if (kontakWali.isBlank()) {
-                                errorKontakWali = "Nomor kontak wali wajib diisi"
+                            if (kontakWali.length < 10) {
+                                errorKontakWali = "Nomor kontak wali minimal 10 digit angka"
                                 valid = false
                             }
 
@@ -322,6 +346,7 @@ fun FormSantriScreen(
                                 santriViewModel.updateSantri(
                                     id = santriId!!,
                                     request = UpdateSantriRequest(
+                                        nis = nis.trim(),
                                         namaLengkap = nama.trim(),
                                         tanggalLahir = tanggalLahir.trim(),
                                         angkatan = angkatan.trim(),

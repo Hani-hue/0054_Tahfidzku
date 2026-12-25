@@ -55,6 +55,19 @@ fun FormHalaqahScreen(
     var errorTargetDeadline by remember { mutableStateOf<String?>(null) }
 
     var ustadzExpanded by remember { mutableStateOf(false) }
+    var jadwalExpanded by remember { mutableStateOf(false) }
+
+    val kategoriJadwalOptions = listOf(
+        "Ba'da Subuh",
+        "Ba'da Dzuhur",
+        "Ba'da Ashar",
+        "Ba'da Maghrib",
+        "Ba'da Isya",
+        "Ba'da Subuh & Ba'da Ashar",
+        "Ba'da Maghrib & Ba'da Isya",
+        "Ba'da Subuh & Ba'da Maghrib",
+        "Setiap Setelah Sholat Wajib (5 Waktu)"
+    )
 
     LaunchedEffect(halaqahId, halaqahListState) {
         if (isEdit && halaqahListState is HalaqahListUiState.Success) {
@@ -202,16 +215,48 @@ fun FormHalaqahScreen(
                         }
                     }
 
-                    AppTextField(
-                        value = jadwal,
-                        onValueChange = {
-                            jadwal = it
-                            errorJadwal = if (it.isBlank()) "Jadwal halaqah wajib diisi *" else null
-                        },
-                        label = "Jadwal Setoran Halaqah *",
-                        placeholder = "Ba'da Subuh & Ba'da Maghrib",
-                        error = errorJadwal
-                    )
+                    // Dropdown Kategori Jadwal Setoran Halaqah
+                    Column {
+                        ExposedDropdownMenuBox(
+                            expanded = jadwalExpanded,
+                            onExpandedChange = { jadwalExpanded = !jadwalExpanded }
+                        ) {
+                            OutlinedTextField(
+                                value = jadwal.ifBlank { "Pilih Kategori Jadwal Setoran *" },
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Jadwal Setoran Halaqah *") },
+                                isError = errorJadwal != null,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = jadwalExpanded) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                            )
+                            ExposedDropdownMenu(
+                                expanded = jadwalExpanded,
+                                onDismissRequest = { jadwalExpanded = false }
+                            ) {
+                                kategoriJadwalOptions.forEach { opsiJadwal ->
+                                    DropdownMenuItem(
+                                        text = { Text(opsiJadwal) },
+                                        onClick = {
+                                            jadwal = opsiJadwal
+                                            errorJadwal = null
+                                            jadwalExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        if (errorJadwal != null) {
+                            Text(
+                                text = errorJadwal!!,
+                                color = StatusError,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                            )
+                        }
+                    }
 
                     AppTextField(
                         value = tahunAjaran,

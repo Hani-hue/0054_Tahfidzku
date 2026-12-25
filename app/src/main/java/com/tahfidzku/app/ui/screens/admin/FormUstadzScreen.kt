@@ -100,9 +100,14 @@ fun FormUstadzScreen(
 
                     AppTextField(
                         value = kontak,
-                        onValueChange = {
-                            kontak = it
-                            errorKontak = if (it.isBlank()) "Nomor kontak / WhatsApp wajib diisi *" else null
+                        onValueChange = { raw ->
+                            val digits = raw.filter(Char::isDigit).take(15)
+                            kontak = digits
+                            errorKontak = when {
+                                digits.isBlank() -> "Nomor kontak / WhatsApp wajib diisi *"
+                                digits.length < 10 -> "Nomor HP minimal 10 digit angka"
+                                else -> null
+                            }
                         },
                         label = "Nomor Telepon / WhatsApp *",
                         placeholder = "081234567890",
@@ -110,25 +115,35 @@ fun FormUstadzScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                     )
 
-                    if (!isEdit) {
-                        AppTextField(
-                            value = username,
-                            onValueChange = {
-                                username = it
-                                errorUsername = if (it.isBlank()) "Username wajib diisi *" else null
-                            },
-                            label = "Username Akun Login *",
-                            error = errorUsername
-                        )
+                    AppTextField(
+                        value = username,
+                        onValueChange = { raw ->
+                            val clean = raw.replace(" ", "")
+                            username = clean
+                            errorUsername = when {
+                                clean.isBlank() -> "Username / nama akun wajib diisi *"
+                                clean.removePrefix("@").length < 4 -> "Username minimal 4 karakter tanpa spasi"
+                                else -> null
+                            }
+                        },
+                        label = "Username / Nama Akun Login *",
+                        placeholder = "Contoh: ustadz_ahmad",
+                        error = errorUsername
+                    )
 
+                    if (!isEdit) {
                         AppTextField(
                             value = password,
                             onValueChange = {
                                 password = it
-                                errorPassword = if (it.isBlank()) "Kata sandi wajib diisi *" else null
+                                errorPassword = when {
+                                    it.isBlank() -> "Kata sandi wajib diisi *"
+                                    it.length < 8 -> "Kata sandi minimal 8 karakter"
+                                    else -> null
+                                }
                             },
                             label = "Kata Sandi Akun *",
-                            placeholder = "Minimal 6 karakter",
+                            placeholder = "Minimal 8 karakter",
                             error = errorPassword,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
@@ -152,27 +167,30 @@ fun FormUstadzScreen(
                                 errorNama = "Nama lengkap wajib diisi"
                                 valid = false
                             }
-                            if (kontak.isBlank()) {
-                                errorKontak = "Nomor kontak wajib diisi"
+                            if (kontak.isBlank() || kontak.length < 10) {
+                                errorKontak = "Nomor kontak wajib diisi (10-15 digit angka)"
                                 valid = false
                             }
-                            if (!isEdit && username.isBlank()) {
-                                errorUsername = "Username wajib diisi"
+                            if (username.isBlank() || username.removePrefix("@").length < 4) {
+                                errorUsername = "Username minimal 4 karakter tanpa spasi"
                                 valid = false
                             }
-                            if (!isEdit && password.isBlank()) {
-                                errorPassword = "Kata sandi wajib diisi"
+                            if (!isEdit && password.length < 8) {
+                                errorPassword = "Kata sandi minimal 8 karakter"
                                 valid = false
                             }
 
                             if (!valid) return@Button
+
+                            val cleanUsername = username.trim().removePrefix("@")
 
                             if (isEdit) {
                                 viewModel.updateUstadz(
                                     id = ustadzId!!,
                                     request = UpdateUstadzRequest(
                                         namaLengkap = nama.trim(),
-                                        kontak = kontak.trim()
+                                        kontak = kontak.trim(),
+                                        username = cleanUsername
                                     )
                                 )
                             } else {
@@ -180,7 +198,7 @@ fun FormUstadzScreen(
                                     CreateUstadzRequest(
                                         namaLengkap = nama.trim(),
                                         kontak = kontak.trim(),
-                                        username = username.trim(),
+                                        username = cleanUsername,
                                         password = password.ifBlank { null }
                                     )
                                 )

@@ -1,5 +1,9 @@
 package com.tahfidzku.app.ui.screens.admin
 
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,10 +27,12 @@ import com.tahfidzku.app.ui.theme.*
 import com.tahfidzku.app.ui.viewmodel.FormActionUiState
 import com.tahfidzku.app.ui.viewmodel.SantriListUiState
 import com.tahfidzku.app.ui.viewmodel.SantriViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun KelolaSantriScreen(
     viewModel: SantriViewModel,
+    onResetSandi: ((userId: Int, onDone: (String) -> Unit) -> Unit)? = null,
     onNavigateBack: () -> Unit,
     onNavigateToForm: (santriId: Int?) -> Unit,
     onNavigate: (String) -> Unit
@@ -34,9 +41,61 @@ fun KelolaSantriScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val formState by viewModel.formState.collectAsState()
 
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var showDeleteDialog by remember { mutableStateOf<Santri?>(null) }
+    var showResetDialog by remember { mutableStateOf<Santri?>(null) }
     var showCsvDialog by remember { mutableStateOf(false) }
-    var csvTextInput by remember { mutableStateOf("") }
+    var selectedCsvFileName by remember { mutableStateOf<String?>(null) }
+    var parsedCsvSantri by remember { mutableStateOf<List<CsvSantriItem>>(emptyList()) }
+    var csvParseError by remember { mutableStateOf<String?>(null) }
+
+    val csvFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                var fileName = "file.csv"
+                context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (cursor.moveToFirst() && nameIdx >= 0) {
+                        fileName = cursor.getString(nameIdx)
+                    }
+                }
+                if (!fileName.endsWith(".csv", ignoreCase = true)) {
+                    selectedCsvFileName = fileName
+                    parsedCsvSantri = emptyList()
+                    csvParseError = "Format berkas harus .csv (dipilih: $fileName)"
+                    return@rememberLauncherForActivityResult
+                }
+                val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
+                val lines = content.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                val items = lines.mapIndexedNotNull { idx, line ->
+                    val delimiter = if (line.contains(";")) ";" else ","
+                    val parts = line.split(delimiter).map { it.trim().trim('"') }
+                    // Lewati baris header jika kolom pertama bertuliskan "nis"
+                    if (idx == 0 && parts.firstOrNull().equals("nis", ignoreCase = true)) {
+                        return@mapIndexedNotNull null
+                    }
+                    if (parts.size >= 2 && parts[0].isNotEmpty() && parts[1].isNotEmpty()) {
+                        CsvSantriItem(
+                            nis = parts[0],
+                            namaLengkap = parts[1],
+                            angkatan = parts.getOrNull(2)?.ifBlank { "2026" } ?: "2026",
+                            namaWali = parts.getOrNull(3)?.ifBlank { null },
+                            kontakWali = parts.getOrNull(4)?.ifBlank { null }
+                        )
+                    } else null
+                }
+                selectedCsvFileName = fileName
+                parsedCsvSantri = items
+                csvParseError = if (items.isEmpty()) "Tidak ditemukan baris data santri yang valid di dalam berkas CSV." else null
+            } catch (e: Exception) {
+                csvParseError = "Gagal membaca berkas CSV: ${e.message}"
+                parsedCsvSantri = emptyList()
+            }
+        }
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -117,6 +176,8 @@ fun KelolaSantriScreen(
                             items(state.list) { santri ->
                                 SantriItemCard(
                                     santri = santri,
+                                    canResetSandi = santri.penggunaId != null && onResetSandi != null,
+                                    onResetSandi = { showResetDialog = santri },
                                     onEdit = { onNavigateToForm(santri.id) },
                                     onDelete = { showDeleteDialog = santri }
                                 )
@@ -126,6 +187,38 @@ fun KelolaSantriScreen(
                 }
             }
         }
+    }
+
+    // Dialog Konfirmasi Reset Sandi Santri
+    showResetDialog?.let { santri ->
+        AlertDialog(
+            onDismissRequest = { showResetDialog = null },
+            title = { Text("Reset Kata Sandi Santri") },
+            text = {
+                Text("Reset kata sandi akun santri ${santri.namaLengkap} (Username: ${santri.nis}) ke sandi sementara 'password1234'? Akun juga akan dibuka jika terkunci.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val uId = santri.penggunaId
+                        showResetDialog = null
+                        if (uId != null && onResetSandi != null) {
+                            onResetSandi(uId) { msg ->
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                ) {
+                    Text("Reset Sandi")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = null }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 
     // Dialog Konfirmasi Hapus
@@ -153,56 +246,92 @@ fun KelolaSantriScreen(
         )
     }
 
-    // Dialog Impor CSV (FR-21)
+    // Dialog Impor CSV via Berkas .csv (FR-21)
     if (showCsvDialog) {
         AlertDialog(
             onDismissRequest = { showCsvDialog = false },
-            title = { Text("Impor Data Santri (CSV)") },
+            title = { Text("Impor Data Santri (.CSV)", fontWeight = FontWeight.Bold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Format: NIS,Nama Lengkap,Angkatan,Nama Wali,Kontak Wali (satu baris per santri):",
-                        style = MaterialTheme.typography.bodySmall
+                        text = "Pilih berkas berformat .csv dari penyimpanan perangkat.\nKolom: NIS, Nama Lengkap, Angkatan, Nama Wali, Kontak Wali",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
                     )
-                    OutlinedTextField(
-                        value = csvTextInput,
-                        onValueChange = { csvTextInput = it },
-                        placeholder = { Text("2026010,Hamzah Fansuri,2026,Pak Usman,081234567\n2026011,Zaid bin Haritsah,2026,Pak Ali,081234568") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(150.dp)
-                    )
+
+                    OutlinedButton(
+                        onClick = {
+                            csvFileLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "application/csv", "text/plain", "*/*"))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryGreen)
+                    ) {
+                        Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(selectedCsvFileName ?: "Pilih Berkas CSV dari HP")
+                    }
+
+                    if (csvParseError != null) {
+                        Text(
+                            text = csvParseError!!,
+                            color = StatusError,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    } else if (parsedCsvSantri.isNotEmpty()) {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = PrimaryGreen.copy(alpha = 0.08f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = "Siap diimpor: ${parsedCsvSantri.size} data santri",
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryGreen,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                parsedCsvSantri.take(3).forEach { s ->
+                                    Text(
+                                        text = "• ${s.nis} - ${s.namaLengkap}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TextDark
+                                    )
+                                }
+                                if (parsedCsvSantri.size > 3) {
+                                    Text(
+                                        text = "... dan ${parsedCsvSantri.size - 3} santri lainnya",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TextMuted
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        val lines = csvTextInput.split("\n")
-                        val items = lines.mapNotNull { line ->
-                            val parts = line.split(",").map { it.trim() }
-                            if (parts.size >= 2 && parts[0].isNotEmpty()) {
-                                CsvSantriItem(
-                                    nis = parts[0],
-                                    namaLengkap = parts[1],
-                                    angkatan = parts.getOrNull(2) ?: "2026",
-                                    namaWali = parts.getOrNull(3),
-                                    kontakWali = parts.getOrNull(4)
-                                )
-                            } else null
-                        }
-                        if (items.isNotEmpty()) {
-                            viewModel.importCsv(items)
+                        if (parsedCsvSantri.isNotEmpty()) {
+                            viewModel.importCsv(parsedCsvSantri)
                             showCsvDialog = false
-                            csvTextInput = ""
+                            selectedCsvFileName = null
+                            parsedCsvSantri = emptyList()
+                            csvParseError = null
                         }
                     },
+                    enabled = parsedCsvSantri.isNotEmpty(),
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
                 ) {
-                    Text("Impor")
+                    Text("Impor (${parsedCsvSantri.size})")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCsvDialog = false }) {
+                TextButton(onClick = {
+                    showCsvDialog = false
+                    selectedCsvFileName = null
+                    parsedCsvSantri = emptyList()
+                    csvParseError = null
+                }) {
                     Text("Batal")
                 }
             }
@@ -213,6 +342,8 @@ fun KelolaSantriScreen(
 @Composable
 fun SantriItemCard(
     santri: Santri,
+    canResetSandi: Boolean = false,
+    onResetSandi: () -> Unit = {},
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -249,6 +380,11 @@ fun SantriItemCard(
             }
 
             Row {
+                if (canResetSandi) {
+                    IconButton(onClick = onResetSandi) {
+                        Icon(Icons.Default.LockReset, contentDescription = "Reset Sandi", tint = AccentGold)
+                    }
+                }
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = "Edit", tint = PrimaryGreen)
                 }

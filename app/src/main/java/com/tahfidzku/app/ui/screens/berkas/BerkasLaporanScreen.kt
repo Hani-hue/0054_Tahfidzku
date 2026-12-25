@@ -46,12 +46,17 @@ fun BerkasLaporanScreen(
 
     val userRole = session?.role?.uppercase() ?: "ADMIN"
     val isSantri = userRole == "SANTRI"
+    val isWali = userRole == "WALI"
+    val ownerKey = session?.let { "${it.role.lowercase()}_${it.userId}" } ?: "default"
 
-    LaunchedEffect(Unit) {
-        viewModel.loadFiles()
+    LaunchedEffect(ownerKey) {
+        viewModel.setActiveOwner(ownerKey)
+        laporanViewModel?.setActiveOwner(ownerKey)
         if (isSantri && laporanViewModel != null) {
             val sId = session?.santriId
             laporanViewModel.loadLaporan(santriId = sId)
+        } else if (isWali && laporanViewModel != null) {
+            laporanViewModel.loadLaporan()
         }
     }
 
@@ -110,6 +115,66 @@ fun BerkasLaporanScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted
             )
+
+            // Tombol Ekspor Rapor PDF Anak (untuk Wali Santri - mendukung Multi-Anak)
+            if (isWali && laporanViewModel != null) {
+                val daftarAnak = if (laporanListState is LaporanListUiState.Success) {
+                    (laporanListState as LaporanListUiState.Success).list
+                } else emptyList()
+
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = PrimaryGreen.copy(alpha = 0.08f)),
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Ekspor Rapor PDF Anak",
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryGreen
+                        )
+                        Text(
+                            text = "Unduh dokumen resmi rapor capaian hafalan anak Anda ke penyimpanan lokal.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextDark
+                        )
+                        if (daftarAnak.isEmpty()) {
+                            OutlinedButton(
+                                onClick = { laporanViewModel.loadLaporan() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Muat Data Anak", fontSize = 12.sp)
+                            }
+                        } else {
+                            daftarAnak.forEach { anak ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(anak.nama, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                        Text("${anak.totalAyatZiyadah} Ayat • Nilai ${anak.rataRataNilai}", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                    }
+                                    Button(
+                                        onClick = { laporanViewModel.exportRaporPdf(anak) },
+                                        enabled = exportState !is ExportActionState.Loading,
+                                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    ) {
+                                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Unduh PDF", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             // Tombol Ekspor Rapor Mandiri (untuk Santri)
             if (isSantri && laporanViewModel != null) {

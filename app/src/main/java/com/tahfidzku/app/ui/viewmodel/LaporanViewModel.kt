@@ -3,8 +3,12 @@ package com.tahfidzku.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tahfidzku.app.data.local.FileStorageManager
+import com.tahfidzku.app.data.model.HalaqahProgressReport
+import com.tahfidzku.app.data.model.Kehadiran
 import com.tahfidzku.app.data.model.KodeUndangan
 import com.tahfidzku.app.data.model.LaporanSantri
+import com.tahfidzku.app.data.model.RekapKehadiran
+import com.tahfidzku.app.data.model.Santri
 import com.tahfidzku.app.data.model.Setoran
 import com.tahfidzku.app.data.repository.LaporanRepository
 import com.tahfidzku.app.data.repository.SetoranRepository
@@ -42,6 +46,9 @@ class LaporanViewModel(
     private val _kodeUndanganList = MutableStateFlow<List<KodeUndangan>>(emptyList())
     val kodeUndanganList: StateFlow<List<KodeUndangan>> = _kodeUndanganList.asStateFlow()
 
+    private val _waliAccountsList = MutableStateFlow<List<com.tahfidzku.app.data.model.User>>(emptyList())
+    val waliAccountsList: StateFlow<List<com.tahfidzku.app.data.model.User>> = _waliAccountsList.asStateFlow()
+
     init {
         loadLaporan()
     }
@@ -58,14 +65,18 @@ class LaporanViewModel(
         }
     }
 
+    fun setActiveOwner(ownerKey: String) {
+        fileStorageManager.activeOwnerKey = ownerKey
+    }
+
     // FR-41: Export Rapor Tahfidz PDF & Simpan ke Penyimpanan Lokal
-    fun exportRaporPdf(laporan: LaporanSantri) {
+    fun exportRaporPdf(laporan: LaporanSantri, ownerKey: String? = null) {
         viewModelScope.launch {
             _exportState.value = ExportActionState.Loading
             try {
                 val setoranResult = setoranRepository.getSetoranList(santriId = laporan.santriId)
                 val setoranList = setoranResult.getOrDefault(emptyList())
-                val pdfFile = fileStorageManager.generateRaporPdf(laporan, setoranList)
+                val pdfFile = fileStorageManager.generateRaporPdf(laporan, setoranList, ownerKey)
                 _exportState.value = ExportActionState.Success(
                     pdfFile,
                     "Rapor PDF berhasil disimpan di berkas lokal: ${pdfFile.name}"
@@ -77,19 +88,78 @@ class LaporanViewModel(
     }
 
     // FR-39: Export Rekap CSV
-    fun exportSetoranCsv(laporan: LaporanSantri) {
+    fun exportSetoranCsv(laporan: LaporanSantri, ownerKey: String? = null) {
         viewModelScope.launch {
             _exportState.value = ExportActionState.Loading
             try {
                 val setoranResult = setoranRepository.getSetoranList(santriId = laporan.santriId)
                 val setoranList = setoranResult.getOrDefault(emptyList())
-                val csvFile = fileStorageManager.exportSetoranToCsv(laporan.nama, laporan.nis, setoranList)
+                val csvFile = fileStorageManager.exportSetoranToCsv(laporan.nama, laporan.nis, setoranList, ownerKey)
                 _exportState.value = ExportActionState.Success(
                     csvFile,
                     "Rekap CSV berhasil disimpan di berkas lokal: ${csvFile.name}"
                 )
             } catch (e: Exception) {
                 _exportState.value = ExportActionState.Error("Gagal membuat CSV: ${e.message}")
+            }
+        }
+    }
+
+    fun exportProgressHalaqahPdf(report: HalaqahProgressReport) {
+        viewModelScope.launch {
+            _exportState.value = ExportActionState.Loading
+            try {
+                val file = fileStorageManager.exportProgressHalaqahToPdf(report)
+                _exportState.value = ExportActionState.Success(file, "Rekap Progress PDF disimpan: ${file.name}")
+            } catch (e: Exception) {
+                _exportState.value = ExportActionState.Error("Gagal membuat PDF progress: ${e.message}")
+            }
+        }
+    }
+
+    fun exportProgressHalaqahCsv(report: HalaqahProgressReport) {
+        viewModelScope.launch {
+            _exportState.value = ExportActionState.Loading
+            try {
+                val file = fileStorageManager.exportProgressHalaqahToCsv(report)
+                _exportState.value = ExportActionState.Success(file, "Rekap Progress CSV disimpan: ${file.name}")
+            } catch (e: Exception) {
+                _exportState.value = ExportActionState.Error("Gagal membuat CSV progress: ${e.message}")
+            }
+        }
+    }
+
+    fun exportRekapKehadiranPdf(
+        judulHalaqah: String,
+        periodeLabel: String,
+        rekap: RekapKehadiran,
+        santriList: List<Santri>,
+        records: List<Kehadiran>
+    ) {
+        viewModelScope.launch {
+            _exportState.value = ExportActionState.Loading
+            try {
+                val file = fileStorageManager.exportRekapKehadiranToPdf(judulHalaqah, periodeLabel, rekap, santriList, records)
+                _exportState.value = ExportActionState.Success(file, "Rekap Kehadiran PDF disimpan: ${file.name}")
+            } catch (e: Exception) {
+                _exportState.value = ExportActionState.Error("Gagal membuat PDF kehadiran: ${e.message}")
+            }
+        }
+    }
+
+    fun exportRekapKehadiranCsv(
+        judulHalaqah: String,
+        periodeLabel: String,
+        santriList: List<Santri>,
+        records: List<Kehadiran>
+    ) {
+        viewModelScope.launch {
+            _exportState.value = ExportActionState.Loading
+            try {
+                val file = fileStorageManager.exportRekapKehadiranToCsv(judulHalaqah, periodeLabel, santriList, records)
+                _exportState.value = ExportActionState.Success(file, "Rekap Kehadiran CSV disimpan: ${file.name}")
+            } catch (e: Exception) {
+                _exportState.value = ExportActionState.Error("Gagal membuat CSV kehadiran: ${e.message}")
             }
         }
     }
@@ -129,6 +199,13 @@ class LaporanViewModel(
             }.onFailure {
                 onResult(false, it.message ?: "Gagal menautkan santri")
             }
+        }
+    }
+
+    fun loadWaliAccounts() {
+        viewModelScope.launch {
+            val result = repository.getPenggunaByRole("WALI")
+            result.onSuccess { _waliAccountsList.value = it }
         }
     }
 

@@ -23,9 +23,14 @@ class BerkasViewModel(private val fileStorageManager: FileStorageManager) : View
         loadFiles()
     }
 
-    fun loadFiles() {
+    fun setActiveOwner(ownerKey: String) {
+        fileStorageManager.activeOwnerKey = ownerKey
+        loadFiles(ownerKey)
+    }
+
+    fun loadFiles(ownerKey: String? = null) {
         viewModelScope.launch {
-            _filesList.value = fileStorageManager.getSavedReportFiles()
+            _filesList.value = fileStorageManager.getSavedReportFiles(ownerKey)
         }
     }
 

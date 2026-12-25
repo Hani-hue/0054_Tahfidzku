@@ -6,7 +6,11 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import com.tahfidzku.app.data.model.HalaqahProgressReport
+import com.tahfidzku.app.data.model.Kehadiran
 import com.tahfidzku.app.data.model.LaporanSantri
+import com.tahfidzku.app.data.model.RekapKehadiran
+import com.tahfidzku.app.data.model.Santri
 import com.tahfidzku.app.data.model.Setoran
 import java.io.File
 import java.io.FileOutputStream
@@ -35,15 +39,20 @@ data class LocalReportFile(
 
 class FileStorageManager(private val context: Context) {
 
-    private val reportDir: File
-        get() {
-            val dir = File(context.getExternalFilesDir(null), "laporan_tahfidz")
-            if (!dir.exists()) dir.mkdirs()
-            return dir
-        }
+    @Volatile
+    var activeOwnerKey: String = "default"
+
+    private fun getReportDir(ownerKey: String? = null): File {
+        val rawKey = ownerKey?.ifBlank { null } ?: activeOwnerKey
+        val safeKey = rawKey.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "default" }
+        val rootDir = File(context.getExternalFilesDir(null), "laporan_tahfidz")
+        val dir = File(rootDir, safeKey)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
 
     // FR-41: Hasilkan Rapor Tahfidz Santri dalam format PDF menggunakan Android PdfDocument
-    fun generateRaporPdf(laporan: LaporanSantri, setoranList: List<Setoran>): File {
+    fun generateRaporPdf(laporan: LaporanSantri, setoranList: List<Setoran>, ownerKey: String? = null): File {
         val pdfDocument = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create() // A4 portrait (595x842 pt)
         val page = pdfDocument.startPage(pageInfo)
@@ -171,7 +180,7 @@ class FileStorageManager(private val context: Context) {
 
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val fileName = "Rapor_Tahfidz_${laporan.nis}_$timeStamp.pdf"
-        val outFile = File(reportDir, fileName)
+        val outFile = File(getReportDir(ownerKey), fileName)
         FileOutputStream(outFile).use { fos ->
             pdfDocument.writeTo(fos)
         }
@@ -181,10 +190,10 @@ class FileStorageManager(private val context: Context) {
     }
 
     // FR-39: Ekspor Rekap Setoran Santri ke CSV
-    fun exportSetoranToCsv(santriNama: String, nis: String, setoranList: List<Setoran>): File {
+    fun exportSetoranToCsv(santriNama: String, nis: String, setoranList: List<Setoran>, ownerKey: String? = null): File {
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val fileName = "Setoran_${nis}_$timeStamp.csv"
-        val file = File(reportDir, fileName)
+        val file = File(getReportDir(ownerKey), fileName)
 
         FileWriter(file).use { writer ->
             writer.append("Tanggal,Jenis,Surah,Ayat Awal,Ayat Akhir,Jumlah Ayat,Nilai Kelancaran,Nilai Tajwid,Nilai Makhraj,Rata-rata,Predikat,Status,Catatan\n")
@@ -196,9 +205,202 @@ class FileStorageManager(private val context: Context) {
         return file
     }
 
-    // FR-40: Dapatkan daftar seluruh berkas laporan yang tersimpan
-    fun getSavedReportFiles(): List<LocalReportFile> {
-        val files = reportDir.listFiles() ?: return emptyList()
+    // Ekspor Rekap Progress Halaqah ke PDF
+    fun exportProgressHalaqahToPdf(report: HalaqahProgressReport, ownerKey: String? = null): File {
+        val pdfDocument = PdfDocument()
+        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+        val page = pdfDocument.startPage(pageInfo)
+        val canvas = page.canvas
+
+        val paintTitle = Paint().apply {
+            color = Color.rgb(27, 94, 32)
+            textSize = 16f
+            isFakeBoldText = true
+            textAlign = Paint.Align.CENTER
+        }
+        val paintHeader = Paint().apply {
+            color = Color.rgb(30, 41, 59)
+            textSize = 11f
+            isFakeBoldText = true
+        }
+        val paintBody = Paint().apply {
+            color = Color.rgb(51, 65, 85)
+            textSize = 10f
+        }
+        val paintLine = Paint().apply {
+            color = Color.rgb(27, 94, 32)
+            strokeWidth = 2f
+        }
+
+        var y = 48f
+        canvas.drawText("REKAP PROGRESS HALAQAH TAHFIDZ", 297.5f, y, paintTitle)
+        y += 20f
+        canvas.drawLine(40f, y, 555f, y, paintLine)
+        y += 22f
+
+        canvas.drawText("Halaqah: ${report.halaqah.nama}", 45f, y, paintHeader)
+        y += 16f
+        canvas.drawText("Target Juz: ${report.halaqah.targetJuz}  |  Tenggat: ${report.halaqah.targetDeadline ?: "-"}  |  Total Santri: ${report.halaqah.totalSantri}", 45f, y, paintBody)
+        y += 16f
+        canvas.drawText("Rata-rata Capaian: ${report.agregat.rataRataPersen}%  |  Khatam Target: ${report.agregat.santriKhatamSemua} Santri", 45f, y, paintBody)
+        y += 24f
+
+        canvas.drawText("No", 45f, y, paintHeader)
+        canvas.drawText("NIS", 75f, y, paintHeader)
+        canvas.drawText("Nama Santri", 155f, y, paintHeader)
+        canvas.drawText("Juz Tuntas", 380f, y, paintHeader)
+        canvas.drawText("Capaian", 480f, y, paintHeader)
+        y += 8f
+        canvas.drawLine(40f, y, 555f, y, paintLine.apply { color = Color.rgb(203, 213, 225); strokeWidth = 1f })
+        y += 16f
+
+        report.santri.take(35).forEachIndexed { idx, s ->
+            canvas.drawText("${idx + 1}", 45f, y, paintBody)
+            canvas.drawText(s.nis, 75f, y, paintBody)
+            canvas.drawText(s.nama.take(30), 155f, y, paintBody)
+            canvas.drawText("${s.juzSelesaiCount}/${s.totalTargetJuz} Juz", 380f, y, paintBody)
+            canvas.drawText("${s.persenKeseluruhan}%", 480f, y, paintBody)
+            y += 16f
+        }
+
+        pdfDocument.finishPage(page)
+        val safeName = report.halaqah.nama.replace(Regex("[^a-zA-Z0-9]+"), "_").take(25)
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val outFile = File(getReportDir(ownerKey), "Rekap_Progress_${safeName}_$timeStamp.pdf")
+        FileOutputStream(outFile).use { pdfDocument.writeTo(it) }
+        pdfDocument.close()
+        return outFile
+    }
+
+    // Ekspor Rekap Progress Halaqah ke CSV
+    fun exportProgressHalaqahToCsv(report: HalaqahProgressReport, ownerKey: String? = null): File {
+        val safeName = report.halaqah.nama.replace(Regex("[^a-zA-Z0-9]+"), "_").take(25)
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val file = File(getReportDir(ownerKey), "Rekap_Progress_${safeName}_$timeStamp.csv")
+
+        FileWriter(file).use { writer ->
+            writer.append("NIS,Nama Santri,Halaqah,Target Juz,Juz Tuntas,Total Target Juz,Persen Capaian,Status Pendampingan\n")
+            report.santri.forEach { s ->
+                val statusPendampingan = if (s.butuhPendampingan) "Perlu Pendampingan" else "Sesuai Jalur"
+                writer.append("${s.nis},\"${s.nama}\",\"${report.halaqah.nama}\",\"${report.halaqah.targetJuz}\",${s.juzSelesaiCount},${s.totalTargetJuz},${s.persenKeseluruhan}%,\"$statusPendampingan\"\n")
+            }
+        }
+        return file
+    }
+
+    // Ekspor Rekap Kehadiran ke PDF
+    fun exportRekapKehadiranToPdf(
+        judulHalaqah: String,
+        periodeLabel: String,
+        rekap: RekapKehadiran,
+        santriList: List<Santri>,
+        records: List<Kehadiran>,
+        ownerKey: String? = null
+    ): File {
+        val pdfDocument = PdfDocument()
+        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+        val page = pdfDocument.startPage(pageInfo)
+        val canvas = page.canvas
+
+        val paintTitle = Paint().apply {
+            color = Color.rgb(27, 94, 32)
+            textSize = 16f
+            isFakeBoldText = true
+            textAlign = Paint.Align.CENTER
+        }
+        val paintHeader = Paint().apply {
+            color = Color.rgb(30, 41, 59)
+            textSize = 11f
+            isFakeBoldText = true
+        }
+        val paintBody = Paint().apply {
+            color = Color.rgb(51, 65, 85)
+            textSize = 10f
+        }
+        val paintLine = Paint().apply {
+            color = Color.rgb(27, 94, 32)
+            strokeWidth = 2f
+        }
+
+        val totalSesi = rekap.hadir + rekap.izin + rekap.sakit + rekap.alpa
+        val persenHadir = if (totalSesi > 0) (rekap.hadir * 100) / totalSesi else 0
+
+        var y = 48f
+        canvas.drawText("REKAP KEHADIRAN HALAQAH TAHFIDZ", 297.5f, y, paintTitle)
+        y += 20f
+        canvas.drawLine(40f, y, 555f, y, paintLine)
+        y += 22f
+
+        canvas.drawText("Halaqah: $judulHalaqah", 45f, y, paintHeader)
+        y += 16f
+        canvas.drawText("Periode: $periodeLabel  |  Persentase Hadir: $persenHadir% ($totalSesi catatan)", 45f, y, paintBody)
+        y += 16f
+        canvas.drawText("Ringkasan: Hadir ${rekap.hadir} | Izin ${rekap.izin} | Sakit ${rekap.sakit} | Alpa ${rekap.alpa}", 45f, y, paintBody)
+        y += 24f
+
+        canvas.drawText("No", 45f, y, paintHeader)
+        canvas.drawText("NIS", 75f, y, paintHeader)
+        canvas.drawText("Nama Santri", 155f, y, paintHeader)
+        canvas.drawText("H", 380f, y, paintHeader)
+        canvas.drawText("I", 420f, y, paintHeader)
+        canvas.drawText("S", 460f, y, paintHeader)
+        canvas.drawText("A", 500f, y, paintHeader)
+        y += 8f
+        canvas.drawLine(40f, y, 555f, y, paintLine.apply { color = Color.rgb(203, 213, 225); strokeWidth = 1f })
+        y += 16f
+
+        val bySantri = records.groupBy { it.santriId }
+        santriList.take(35).forEachIndexed { idx, s ->
+            val list = bySantri[s.id].orEmpty()
+            canvas.drawText("${idx + 1}", 45f, y, paintBody)
+            canvas.drawText(s.nis, 75f, y, paintBody)
+            canvas.drawText(s.namaLengkap.take(30), 155f, y, paintBody)
+            canvas.drawText("${list.count { it.status == "HADIR" }}", 380f, y, paintBody)
+            canvas.drawText("${list.count { it.status == "IZIN" }}", 420f, y, paintBody)
+            canvas.drawText("${list.count { it.status == "SAKIT" }}", 460f, y, paintBody)
+            canvas.drawText("${list.count { it.status == "ALPA" }}", 500f, y, paintBody)
+            y += 16f
+        }
+
+        pdfDocument.finishPage(page)
+        val safeName = judulHalaqah.replace(Regex("[^a-zA-Z0-9]+"), "_").take(20)
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val outFile = File(getReportDir(ownerKey), "Rekap_Kehadiran_${safeName}_$timeStamp.pdf")
+        FileOutputStream(outFile).use { pdfDocument.writeTo(it) }
+        pdfDocument.close()
+        return outFile
+    }
+
+    // Ekspor Rekap Kehadiran ke CSV
+    fun exportRekapKehadiranToCsv(
+        judulHalaqah: String,
+        periodeLabel: String,
+        santriList: List<Santri>,
+        records: List<Kehadiran>,
+        ownerKey: String? = null
+    ): File {
+        val safeName = judulHalaqah.replace(Regex("[^a-zA-Z0-9]+"), "_").take(20)
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val file = File(getReportDir(ownerKey), "Rekap_Kehadiran_${safeName}_$timeStamp.csv")
+
+        val bySantri = records.groupBy { it.santriId }
+        FileWriter(file).use { writer ->
+            writer.append("NIS,Nama Santri,Halaqah,Periode,Hadir,Izin,Sakit,Alpa,Total Sesi\n")
+            santriList.forEach { s ->
+                val list = bySantri[s.id].orEmpty()
+                val h = list.count { it.status == "HADIR" }
+                val i = list.count { it.status == "IZIN" }
+                val sk = list.count { it.status == "SAKIT" }
+                val a = list.count { it.status == "ALPA" }
+                writer.append("${s.nis},\"${s.namaLengkap}\",\"${s.halaqah?.nama ?: "-"}\",\"$periodeLabel\",$h,$i,$sk,$a,${list.size}\n")
+            }
+        }
+        return file
+    }
+
+    // FR-40: Dapatkan daftar berkas laporan khusus untuk akun aktif
+    fun getSavedReportFiles(ownerKey: String? = null): List<LocalReportFile> {
+        val files = getReportDir(ownerKey).listFiles() ?: return emptyList()
         return files
             .filter { it.isFile && (it.extension.equals("pdf", true) || it.extension.equals("csv", true)) }
             .sortedByDescending { it.lastModified() }

@@ -3,6 +3,7 @@ package com.tahfidzku.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tahfidzku.app.data.model.CreateUstadzRequest
+import com.tahfidzku.app.data.model.CsvUstadzItem
 import com.tahfidzku.app.data.model.UpdateUstadzRequest
 import com.tahfidzku.app.data.model.Ustadz
 import com.tahfidzku.app.data.repository.UstadzRepository
@@ -92,6 +93,19 @@ class UstadzViewModel(private val repository: UstadzRepository) : ViewModel() {
                 loadUstadz()
             }.onFailure {
                 _formState.value = FormActionUiState.Error(it.message ?: "Gagal menghapus ustadz")
+            }
+        }
+    }
+
+    fun importCsv(items: List<CsvUstadzItem>) {
+        viewModelScope.launch {
+            _formState.value = FormActionUiState.Loading
+            val result = repository.importCsvUstadz(items)
+            result.onSuccess { msg ->
+                _formState.value = FormActionUiState.Success(msg)
+                loadUstadz()
+            }.onFailure {
+                _formState.value = FormActionUiState.Error(it.message ?: "Gagal mengimpor CSV ustadz")
             }
         }
     }
