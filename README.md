@@ -55,47 +55,25 @@ Proyek ini dibangun selaras 100% dengan **Software Requirements Specification (S
 ---
 ---
 
-## 📅 Log Kemajuan Proyek Mingguan (32 Git Commits)
+## 📅 Progress Mingguan (Weekly Progress)
 
-Berikut adalah rekapitulasi 32 commit Git yang merepresentasikan alur pengerjaan selama 16 minggu perkuliahan:
+Berikut adalah linimasa pengembangan proyek **Tahfidzku** berdasarkan riwayat *git commit* aktual pada repositori utama (`0054_Tahfidzku`):
 
-| Minggu | Hash | Pesan Commit & Deskripsi Pekerjaan |
-|---|---|---|
-| **M1** | `eace114` | `docs: inisialisasi repositori, README panduan proyek PAM 2026, dan dokumen SRS v1.1` |
-| **M2** | `4df23e7` | `feat(backend): inisialisasi skema MySQL, konfigurasi Sequelize, dan model 12 entitas relasional` |
-| **M2** | `87e1230` | `feat(backend): implementasi data referensi 114 surah Al-Qur'an dan skrip seeder awal` |
-| **M3** | `233f442` | `feat(backend): implementasi middleware JWT auth dan kontrol otorisasi berbasis peran (RBAC)` |
-| **M4** | `ab2af19` | `feat(backend): implementasi controller dan routing REST API CRUDS untuk seluruh entitas SRS v1.1` |
-| **M5** | `9241185` | `feat(backend): implementasi server Express.js, audit log, dan skrip DDL SQL database_tahfidzku` |
-| **M6** | `4412ff1` | `feat(android): konfigurasi Gradle build, libs.versions.toml, dan wrapper project Tahfidzku` |
-| **M6** | `bc7e562` | `feat(android): penyiapan AndroidManifest, resources, strings, themes, dan FileProvider` |
-| **M7** | `6f5bb72` | `feat(android): implementasi tema Material 3 warna islami pesantren dan tipografi` |
-| **M7** | `7adb723` | `feat(android): implementasi data model dan DTO untuk seluruh entitas REST API` |
-| **M8** | `3595982` | `feat(android): implementasi DataStore untuk token management sesi JWT dan FileStorageManager` |
-| **M8** | `8137d90` | `feat(android): implementasi Retrofit API service, AuthInterceptor, dan TokenAuthenticator` |
-| **M9** | `2abfd03` | `feat(android): implementasi repository layer dan AppContainer dependency injection` |
-| **M9** | `d1dd4be` | `feat(android): implementasi reusable UI components, StatusBadge, TopAppBar, dan BottomNavBar` |
-| **M10** | `115b031` | `feat(android): implementasi ViewModel layer (Auth, Santri, Ustadz, Halaqah, Setoran) dengan StateFlow` |
-| **M10** | `62e6336` | `feat(android): implementasi ViewModel layer (Kehadiran, Target, Progress, Laporan, Berkas) dan PenyediaViewModel Factory` |
-| **M11** | `14ecc29` | `feat(android): implementasi layar autentikasi (SplashScreen, LoginScreen, RegisterWaliScreen, GantiPasswordScreen, ProfilScreen)` |
-| **M11** | `9995d50` | `feat(android): implementasi layar Admin (AdminDashboardScreen, KelolaSantriScreen, FormSantriScreen dengan impor CSV)` |
-| **M12** | `823483f` | `feat(android): implementasi layar Admin (KelolaUstadzScreen, KelolaHalaqahScreen, KodeUndanganScreen, AdminLaporanScreen)` |
-| **M12** | `a8a8743` | `feat(android): implementasi layar Ustadz (UstadzHomeScreen, InputSetoranScreen 4-step wizard, RiwayatSetoranScreen)` |
-| **M13** | `76d27a7` | `feat(android): implementasi layar Ustadz (KehadiranHalaqahScreen presensi batch, ProgressHalaqahScreen monitoring)` |
-| **M13** | `30533b4` | `feat(android): implementasi layar Santri (SantriHomeScreen ringkasan, PetaHafalanScreen 30 juz, RiwayatSetoranSantriScreen, TargetSantriScreen)` |
-| **M14** | `f0a1dae` | `feat(android): implementasi layar Wali Santri (WaliHomeScreen multi-anak, RiwayatAnakScreen, TambahAnakScreen kode undangan)` |
-| **M14** | `26189cc` | `feat(android): implementasi layar BerkasLaporanScreen untuk manajemen file lokal (PDF/CSV/Share Sheet)` |
-| **M15** | `79ad2ed` | `feat(android): implementasi NavHost Navigation Compose multi-halaman dengan route arguments dan dynamic start destination` |
-| **M15** | `e66df94` | `feat(android): inisialisasi TahfidzkuApp Application container dan MainActivity entry point Jetpack Compose` |
-| **M15** | `631743e` | `test(android): implementasi unit test logika validasi setoran, rentang ayat, dan predikat kelulusan` |
-| **M16** | `09b7332` | `test(android): implementasi unit test perhitungan persentase target hafalan dan evaluasi status` |
-| **M16** | `840b47a` | `test(android): implementasi unit test RBAC authorization, routing berbasis peran, dan validasi kode undangan` |
-| **M16** | `eac198c` | `test(backend): implementasi test suite verifikasi aturan bisnis, kalkulasi juz, dan skor predikat` |
-| **M16** | `efc94ca` | `docs: penambahan dokumentasi lengkap REST API endpoints dan buku panduan pengguna seluruh peran` |
-| **M16** | `HEAD` | `docs: penyelesaian README final, matriks kepatuhan rubrik PAM 2026, dan panduan pengujian` |
+### 📅 Minggu 1 (23 Nov 2026 – 26 Nov 2026)
+- **Inisialisasi & Setup Proyek** (`eace114`, `4412ff1`, `bc7e562`, `6f5bb72`): Inisialisasi repositori, README panduan PAM 2026, dokumen SRS v1.1, konfigurasi Gradle/`libs.versions.toml`, `AndroidManifest`, `FileProvider`, serta tema Material 3 bernuansa Islami pesantren.
+- **Pondasi Backend REST API & Database MySQL** (`4df23e7`, `87e1230`, `233f442`, `ab2af19`, `9241185`, `e873606`): Pembuatan skema MySQL dan model relasional Sequelize, data referensi 114 surah Al-Qur'an, seeder awal, middleware JWT & RBAC, controller/routing CRUDS seluruh entitas, server Express.js, audit log, DDL SQL, serta otomatisasi pembuatan database `tahfidzku_db`.
+- **Lapisan Data, Jaringan & Pondasi Android** (`7adb723`, `3595982`, `8137d90`, `2abfd03`, `d1dd4be`, `115b031`, `62e6336`): Pembuatan DTO/model, `TokenDataStore`, `FileStorageManager`, `RetrofitClient`, `AuthInterceptor`, `TokenAuthenticator`, repository layer & `AppContainer` DI, komponen UI reusable (`StatusBadge`, `TopAppBar`, `BottomNavBar`), serta seluruh ViewModel dengan `StateFlow` dan `PenyediaViewModel`.
+- **Autentikasi & Antarmuka Seluruh Role** (`14ecc29`, `9995d50`, `823483f`, `a8a8743`, `76d27a7`, `30533b4`, `f0a1dae`, `26189cc`, `79ad2ed`, `e66df94`): Implementasi layar autentikasi, Admin (Dashboard, Santri + impor CSV, Ustadz, Halaqah, Kode Undangan, Laporan), Ustadz (Dashboard, Input Setoran 4 langkah, Riwayat, Presensi Batch, Progress Halaqah), Santri (Home, Peta 30 Juz, Riwayat, Target), Wali Santri (Multi-anak, Riwayat, Tambah Anak via kode undangan), Berkas Laporan Lokal (PDF/CSV/Share Sheet), serta `NavHost` Navigation Compose.
+- **Pengujian & Dokumentasi Awal** (`631743e`, `09b7332`, `840b47a`, `eac198c`, `efc94ca`, `ab70f9e`): Unit test validasi setoran/ayat/predikat, persentase target hafalan, RBAC/routing/kode undangan, test suite backend, dokumentasi REST API, panduan pengguna, dan README kepatuhan rubrik PAM 2026.
+- **Perbaikan & Penyempurnaan Fitur** (`b35366a`, `b93a054`, `9119281`, `c9cfad5`, `7fefb06`, `81a15d7`, `eec6d38`, `fb82130`, `49554df`): Sinkronisasi field model & UI, kompatibilitas `AarMetadata`, adaptive launcher icon, penyesuaian `BASE_URL` perangkat fisik, `DatePickerDialog` & validasi form, target juz halaqah, tab rekap kehadiran ustadz, perbaikan model `LaporanSantri`, serta pembaruan SRS v1.1 dan penamaan repositori resmi.
 
----
+### 📅 Minggu 2 (4 Des 2026)
+- **Penyesuaian Antarmuka Dashboard Admin** (`097d77a`): Penyederhanaan label `StatCard` dari *"Total Santri"* menjadi *"Santri"* pada `AdminDashboardScreen.kt`.
 
+### 📅 Minggu 3 (24 Des 2026)
+- **Fitur & Skema Backend** (`bb07f85`): Penambahan sesi kehadiran sholat wajib, impor CSV ustadz, endpoint akun wali, dan pembaruan seeder 40 santri.
+- **Keamanan & Akurasi Backend** (`356c14d`, `14d7d4b`): Implementasi helper RBAC terpusat (`accessControl.js`), penyimpanan atomik *refresh token* pada registrasi wali, pemisahan *JWT secret* ke `.env`, serta perbaikan perhitungan jumlah ayat dan progres hafalan lintas surah lebih dari dua surah.
+- **Pembaruan Dokumentasi Repositori** (`a211ec0`): Pembaruan isi `README.md` langsung melalui repositori GitHub.
 ## 🚀 Panduan Cepat Menjalankan Sistem
 
 ### 1. Menjalankan Backend API
