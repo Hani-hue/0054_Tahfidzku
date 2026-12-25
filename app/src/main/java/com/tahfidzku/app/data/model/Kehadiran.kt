@@ -7,6 +7,7 @@ data class Kehadiran(
     @SerializedName("santri_id") val santriId: Int,
     @SerializedName("halaqah_id") val halaqahId: Int,
     @SerializedName("tanggal") val tanggal: String,
+    @SerializedName("sesi") val sesi: String = "Ba'da Subuh",
     @SerializedName("status") val status: String, // HADIR, IZIN, SAKIT, ALPA
     @SerializedName("keterangan") val keterangan: String?,
     @SerializedName("santri") val santri: SantriSimple? = null,
@@ -17,6 +18,7 @@ data class CreateKehadiranRequest(
     @SerializedName("santri_id") val santriId: Int,
     @SerializedName("halaqah_id") val halaqahId: Int,
     @SerializedName("tanggal") val tanggal: String,
+    @SerializedName("sesi") val sesi: String = "Ba'da Subuh",
     @SerializedName("status") val status: String,
     @SerializedName("keterangan") val keterangan: String? = null
 )
@@ -30,6 +32,7 @@ data class BatchPresensiItem(
 data class BatchKehadiranRequest(
     @SerializedName("halaqah_id") val halaqahId: Int,
     @SerializedName("tanggal") val tanggal: String,
+    @SerializedName("sesi") val sesi: String = "Ba'da Subuh",
     @SerializedName("presensiList") val presensiList: List<BatchPresensiItem>
 )
 

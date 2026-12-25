@@ -8,6 +8,7 @@ interface UstadzRepository {
     suspend fun createUstadz(request: CreateUstadzRequest): Result<Ustadz>
     suspend fun updateUstadz(id: Int, request: UpdateUstadzRequest): Result<Ustadz>
     suspend fun deleteUstadz(id: Int): Result<Unit>
+    suspend fun importCsvUstadz(items: List<CsvUstadzItem>): Result<String>
 }
 
 class NetworkUstadzRepository(private val apiService: TahfidzkuApiService) : UstadzRepository {
@@ -57,6 +58,19 @@ class NetworkUstadzRepository(private val apiService: TahfidzkuApiService) : Ust
                 Result.success(Unit)
             } else {
                 Result.failure(Exception(response.body()?.message ?: "Gagal menghapus ustadz"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun importCsvUstadz(items: List<CsvUstadzItem>): Result<String> {
+        return try {
+            val response = apiService.importCsvUstadz(ImportCsvUstadzRequest(items))
+            if (response.isSuccessful && response.body()?.success == true) {
+                Result.success(response.body()?.message ?: "Impor CSV ustadz berhasil")
+            } else {
+                Result.failure(Exception(response.body()?.message ?: "Gagal mengimpor CSV ustadz"))
             }
         } catch (e: Exception) {
             Result.failure(e)

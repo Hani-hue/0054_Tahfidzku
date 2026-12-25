@@ -56,6 +56,9 @@ interface TahfidzkuApiService {
     @POST("api/ustadz")
     suspend fun createUstadz(@Body request: CreateUstadzRequest): Response<ApiResponse<Ustadz>>
 
+    @POST("api/ustadz/import-csv")
+    suspend fun importCsvUstadz(@Body request: ImportCsvUstadzRequest): Response<ApiResponse<Unit>>
+
     @PUT("api/ustadz/{id}")
     suspend fun updateUstadz(@Path("id") id: Int, @Body request: UpdateUstadzRequest): Response<ApiResponse<Ustadz>>
 
@@ -130,13 +133,20 @@ interface TahfidzkuApiService {
         @Query("santri_id") santriId: Int? = null,
         @Query("halaqah_id") halaqahId: Int? = null,
         @Query("tanggal") tanggal: String? = null,
+        @Query("tanggal_awal") tanggalAwal: String? = null,
+        @Query("tanggal_akhir") tanggalAkhir: String? = null,
+        @Query("sesi") sesi: String? = null,
         @Query("search") search: String? = null
     ): Response<ApiResponse<List<Kehadiran>>>
 
     @GET("api/kehadiran/rekap")
     suspend fun getRekapKehadiran(
         @Query("halaqah_id") halaqahId: Int? = null,
-        @Query("santri_id") santriId: Int? = null
+        @Query("santri_id") santriId: Int? = null,
+        @Query("tanggal") tanggal: String? = null,
+        @Query("tanggal_awal") tanggalAwal: String? = null,
+        @Query("tanggal_akhir") tanggalAkhir: String? = null,
+        @Query("sesi") sesi: String? = null
     ): Response<ApiResponse<RekapKehadiran>>
 
     @POST("api/kehadiran")
@@ -191,6 +201,9 @@ interface TahfidzkuApiService {
     suspend fun tambahAnakWali(@Body request: TambahAnakRequest): Response<ApiResponse<Santri>>
 
     // --- PENGGUNA (ADMIN) ---
+    @GET("api/pengguna")
+    suspend fun getPenggunaByRole(@Query("role") role: String? = null): Response<ApiResponse<List<User>>>
+
     @POST("api/pengguna/{id}/reset-sandi")
     suspend fun resetSandi(
         @Path("id") id: Int,

@@ -42,6 +42,7 @@ data class CreateSantriRequest(
 )
 
 data class UpdateSantriRequest(
+    @SerializedName("nis") val nis: String? = null,
     @SerializedName("nama_lengkap") val namaLengkap: String?,
     @SerializedName("tanggal_lahir") val tanggalLahir: String?,
     @SerializedName("angkatan") val angkatan: String?,

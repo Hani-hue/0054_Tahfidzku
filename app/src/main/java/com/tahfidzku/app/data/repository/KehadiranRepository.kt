@@ -4,17 +4,48 @@ import com.tahfidzku.app.data.model.*
 import com.tahfidzku.app.data.remote.TahfidzkuApiService
 
 interface KehadiranRepository {
-    suspend fun getKehadiranList(santriId: Int? = null, halaqahId: Int? = null, tanggal: String? = null, search: String? = null): Result<List<Kehadiran>>
-    suspend fun getRekapKehadiran(halaqahId: Int? = null, santriId: Int? = null): Result<RekapKehadiran>
+    suspend fun getKehadiranList(
+        santriId: Int? = null,
+        halaqahId: Int? = null,
+        tanggal: String? = null,
+        tanggalAwal: String? = null,
+        tanggalAkhir: String? = null,
+        sesi: String? = null,
+        search: String? = null
+    ): Result<List<Kehadiran>>
+    suspend fun getRekapKehadiran(
+        halaqahId: Int? = null,
+        santriId: Int? = null,
+        tanggal: String? = null,
+        tanggalAwal: String? = null,
+        tanggalAkhir: String? = null,
+        sesi: String? = null
+    ): Result<RekapKehadiran>
     suspend fun createKehadiran(request: CreateKehadiranRequest): Result<Kehadiran>
     suspend fun createBatchKehadiran(request: BatchKehadiranRequest): Result<Unit>
     suspend fun deleteKehadiran(id: Int): Result<Unit>
 }
 
 class NetworkKehadiranRepository(private val apiService: TahfidzkuApiService) : KehadiranRepository {
-    override suspend fun getKehadiranList(santriId: Int?, halaqahId: Int?, tanggal: String?, search: String?): Result<List<Kehadiran>> {
+    override suspend fun getKehadiranList(
+        santriId: Int?,
+        halaqahId: Int?,
+        tanggal: String?,
+        tanggalAwal: String?,
+        tanggalAkhir: String?,
+        sesi: String?,
+        search: String?
+    ): Result<List<Kehadiran>> {
         return try {
-            val response = apiService.getAllKehadiran(santriId, halaqahId, tanggal, search)
+            val response = apiService.getAllKehadiran(
+                santriId = santriId,
+                halaqahId = halaqahId,
+                tanggal = tanggal,
+                tanggalAwal = tanggalAwal,
+                tanggalAkhir = tanggalAkhir,
+                sesi = sesi,
+                search = search
+            )
             if (response.isSuccessful && response.body()?.success == true) {
                 Result.success(response.body()?.data ?: emptyList())
             } else {
@@ -25,9 +56,23 @@ class NetworkKehadiranRepository(private val apiService: TahfidzkuApiService) : 
         }
     }
 
-    override suspend fun getRekapKehadiran(halaqahId: Int?, santriId: Int?): Result<RekapKehadiran> {
+    override suspend fun getRekapKehadiran(
+        halaqahId: Int?,
+        santriId: Int?,
+        tanggal: String?,
+        tanggalAwal: String?,
+        tanggalAkhir: String?,
+        sesi: String?
+    ): Result<RekapKehadiran> {
         return try {
-            val response = apiService.getRekapKehadiran(halaqahId, santriId)
+            val response = apiService.getRekapKehadiran(
+                halaqahId = halaqahId,
+                santriId = santriId,
+                tanggal = tanggal,
+                tanggalAwal = tanggalAwal,
+                tanggalAkhir = tanggalAkhir,
+                sesi = sesi
+            )
             if (response.isSuccessful && response.body()?.data != null) {
                 Result.success(response.body()!!.data!!)
             } else {

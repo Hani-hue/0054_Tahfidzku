@@ -44,6 +44,12 @@ data class CreateSetoranRequest(
 )
 
 data class UpdateSetoranRequest(
+    @SerializedName("tanggal") val tanggal: String? = null,
+    @SerializedName("jenis") val jenis: String? = null,
+    @SerializedName("surah_awal") val surahAwal: Int? = null,
+    @SerializedName("ayat_awal") val ayatAwal: Int? = null,
+    @SerializedName("surah_akhir") val surahAkhir: Int? = null,
+    @SerializedName("ayat_akhir") val ayatAkhir: Int? = null,
     @SerializedName("nilai_kelancaran") val nilaiKelancaran: Int,
     @SerializedName("nilai_tajwid") val nilaiTajwid: Int,
     @SerializedName("nilai_makhraj") val nilaiMakhraj: Int,

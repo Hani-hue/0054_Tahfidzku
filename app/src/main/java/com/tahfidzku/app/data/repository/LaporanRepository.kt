@@ -15,6 +15,7 @@ interface LaporanRepository {
     suspend fun createKodeUndangan(santriId: Int): Result<KodeUndangan>
     suspend fun revokeKodeUndangan(id: Int): Result<Unit>
     suspend fun tambahAnakWali(kode: String): Result<Santri>
+    suspend fun getPenggunaByRole(role: String? = null): Result<List<User>>
     suspend fun resetSandiUser(userId: Int): Result<Unit>
     suspend fun updateStatusUser(userId: Int, status: String): Result<Unit>
 }
@@ -84,6 +85,19 @@ class NetworkLaporanRepository(private val apiService: TahfidzkuApiService) : La
                 Result.success(response.body()!!.data!!)
             } else {
                 Result.failure(Exception(response.body()?.message ?: "Gagal menautkan anak"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getPenggunaByRole(role: String?): Result<List<User>> {
+        return try {
+            val response = apiService.getPenggunaByRole(role)
+            if (response.isSuccessful && response.body()?.data != null) {
+                Result.success(response.body()!!.data!!)
+            } else {
+                Result.failure(Exception(response.body()?.message ?: "Gagal memuat daftar akun"))
             }
         } catch (e: Exception) {
             Result.failure(e)
