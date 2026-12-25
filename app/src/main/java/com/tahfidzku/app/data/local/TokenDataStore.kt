@@ -41,6 +41,7 @@ class TokenDataStore(private val context: Context) {
         val KEY_WAJIB_GANTI_SANDI = booleanPreferencesKey("wajib_ganti_sandi")
         val KEY_SANTRI_ID = intPreferencesKey("santri_id")
         val KEY_WALI_ID = intPreferencesKey("wali_id")
+        val KEY_BASE_URL = stringPreferencesKey("base_url")
     }
 
     val userSessionFlow: Flow<UserSession> = context.dataStore.data.map { prefs ->
@@ -93,9 +94,28 @@ class TokenDataStore(private val context: Context) {
         }
     }
 
+    suspend fun getBaseUrl(): String? {
+        val prefs = context.dataStore.data.first()
+        return prefs[KEY_BASE_URL]
+    }
+
+    suspend fun saveBaseUrl(url: String) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_BASE_URL] = url
+        }
+    }
+
     suspend fun clearSession() {
         context.dataStore.edit { prefs ->
-            prefs.clear()
+            prefs.remove(KEY_ACCESS_TOKEN)
+            prefs.remove(KEY_REFRESH_TOKEN)
+            prefs.remove(KEY_USER_ID)
+            prefs.remove(KEY_USERNAME)
+            prefs.remove(KEY_ROLE)
+            prefs.remove(KEY_NAMA_TAMPIL)
+            prefs.remove(KEY_WAJIB_GANTI_SANDI)
+            prefs.remove(KEY_SANTRI_ID)
+            prefs.remove(KEY_WALI_ID)
         }
     }
 }

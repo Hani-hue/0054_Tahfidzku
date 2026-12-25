@@ -12,11 +12,13 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     // Default IP laptop untuk HP fisik (atau http://10.0.2.2:5000/ untuk Android Emulator)
-    var BASE_URL = "http://192.168.100.15:5000/"
+    var BASE_URL = "http://10.69.12.188:5000/"  //ntar jangan lupa diganti sesuai ip yg tertera nanti
 
     fun createService(tokenDataStore: TokenDataStore): TahfidzkuApiService {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            // Level.BASIC hanya mencatat method, URL, status, dan durasi (tanpa password/token di body & header)
+            redactHeader("Authorization")
+            level = HttpLoggingInterceptor.Level.BASIC
         }
 
         // Interceptor dinamis: mengubah host/port secara real-time saat user mengubah konfigurasi di aplikasi
@@ -35,7 +37,7 @@ object RetrofitClient {
         }
 
         val authInterceptor = AuthInterceptor(tokenDataStore)
-        val tokenAuthenticator = TokenAuthenticator(tokenDataStore, BASE_URL)
+        val tokenAuthenticator = TokenAuthenticator(tokenDataStore) { BASE_URL }
 
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor(dynamicHostInterceptor)

@@ -11,13 +11,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tahfidzku.app.TahfidzkuApp
 import com.tahfidzku.app.data.remote.RetrofitClient
+import kotlinx.coroutines.launch
 import com.tahfidzku.app.ui.components.AppTextField
 import com.tahfidzku.app.ui.theme.*
 import com.tahfidzku.app.ui.viewmodel.AuthUiState
@@ -34,6 +37,8 @@ fun LoginScreen(
     var passwordVisible by remember { mutableStateOf(false) }
     var showServerDialog by remember { mutableStateOf(false) }
     var serverUrlInput by remember { mutableStateOf(RetrofitClient.BASE_URL) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val loginState by viewModel.loginState.collectAsState()
 
@@ -192,8 +197,11 @@ fun LoginScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val formatted = if (!serverUrlInput.endsWith("/")) "$serverUrlInput/" else serverUrlInput
+                    val trimmed = serverUrlInput.trim()
+                    val formatted = if (!trimmed.endsWith("/")) "$trimmed/" else trimmed
                     RetrofitClient.BASE_URL = formatted
+                    val app = context.applicationContext as TahfidzkuApp
+                    scope.launch { app.container.tokenDataStore.saveBaseUrl(formatted) }
                     showServerDialog = false
                 }) {
                     Text("Simpan")
