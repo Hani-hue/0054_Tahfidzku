@@ -143,7 +143,7 @@ fun KelolaSantriScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -167,7 +167,7 @@ fun KelolaSantriScreen(
                         Text(
                             text = "Menampilkan ${state.list.size} santri",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -256,7 +256,7 @@ fun KelolaSantriScreen(
                     Text(
                         text = "Pilih berkas berformat .csv dari penyimpanan perangkat.\nKolom: NIS, Nama Lengkap, Angkatan, Nama Wali, Kontak Wali",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     OutlinedButton(
@@ -291,16 +291,16 @@ fun KelolaSantriScreen(
                                 )
                                 parsedCsvSantri.take(3).forEach { s ->
                                     Text(
-                                        text = "• ${s.nis} - ${s.namaLengkap}",
+                                        text = "â€¢ ${s.nis} - ${s.namaLengkap}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 if (parsedCsvSantri.size > 3) {
                                     Text(
                                         text = "... dan ${parsedCsvSantri.size - 3} santri lainnya",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -348,7 +348,7 @@ fun SantriItemCard(
     onDelete: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
@@ -367,9 +367,9 @@ fun SantriItemCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "NIS: ${santri.nis} • Angkatan: ${santri.angkatan ?: "2026"}",
+                    text = "NIS: ${santri.nis} â€¢ Angkatan: ${santri.angkatan ?: "2026"}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = "Halaqah: ${santri.halaqah?.nama ?: "Belum Ditentukan"}",
