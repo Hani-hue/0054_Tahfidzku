@@ -573,7 +573,7 @@ Berikut adalah rincian kebutuhan fungsional sistem yang dikelompokkan ke dalam 1
 ### 4.4 Communications Interfaces
 1. **Protokol Jaringan:**
    - Protokol HTTP/1.1 atau HTTPS untuk transfer data antara aplikasi mobile dan backend REST API.
-   - Port komunikasi default: port `3000` (pengembangan) atau port `80`/`443` (produksi).
+   - Port komunikasi default: port `5000` (pengembangan) atau port `80`/`443` (produksi).
 2. **Format Pesan & Header:**
    - Pertukaran data wajib menggunakan format standar **JSON** (*JavaScript Object Notation*, RFC 8259) dengan header `Content-Type: application/json`.
    - Header otorisasi wajib menyertakan skema Bearer Token:

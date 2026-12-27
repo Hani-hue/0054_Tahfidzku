@@ -22,8 +22,8 @@ class AuthRoleTest {
     }
 
     private fun validasiFormatKodeUndangan(kode: String): Boolean {
-        // Format kode undangan: ALF-XXXXXX (alphanumeric 6 karakter kapital)
-        val regex = Regex("^[A-Z0-9]{6,10}$")
+        // Format kode undangan generator backend: WALI-<3 digit akhir NIS><6 hex uppercase>
+        val regex = Regex("^WALI-[A-Z0-9]{6,12}$")
         return regex.matches(kode.trim().uppercase())
     }
 
@@ -61,10 +61,10 @@ class AuthRoleTest {
 
     @Test
     fun testValidasiFormatKodeUndangan() {
-        assertTrue(validasiFormatKodeUndangan("AHM123"))
-        assertTrue(validasiFormatKodeUndangan("FAT9988"))
-        assertFalse(validasiFormatKodeUndangan("123")) // Terlalu pendek
-        assertFalse(validasiFormatKodeUndangan("AHM-1234567890")) // Terlalu panjang / ada minus
+        assertTrue(validasiFormatKodeUndangan("WALI-001A9F2C3"))
+        assertTrue(validasiFormatKodeUndangan("wali-012abcdef"))
+        assertFalse(validasiFormatKodeUndangan("123")) // Terlalu pendek / tanpa prefix
+        assertFalse(validasiFormatKodeUndangan("AHM-1234567890")) // Prefix tidak sesuai
     }
 
     @Test

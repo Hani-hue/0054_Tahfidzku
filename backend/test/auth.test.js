@@ -26,11 +26,11 @@ function hitungPersentaseJuz(jumlahHalamanSelesai, totalHalamanPerJuz = 20) {
   return Math.min(100, Math.round(persentase * 10) / 10);
 }
 
-// 3. Uji validasi kode undangan
+// 3. Uji validasi kode undangan (sesuai format generator: WALI-<3 digit NIS><6 hex>)
 function validasiKodeUndangan(kode) {
   if (!kode || typeof kode !== 'string') return false;
   const clean = kode.trim().toUpperCase();
-  return /^[A-Z0-9]{6,10}$/.test(clean);
+  return /^WALI-[A-Z0-9]{6,12}$/.test(clean);
 }
 
 // Run test cases
@@ -49,9 +49,10 @@ assert.strictEqual(hitungPersentaseJuz(25, 20), 100.0, '25 dari 20 halaman dibat
 console.log('✔ Test 2: Perhitungan Persentase Progres Juz BERHASIL');
 
 // Test 3: Kode Undangan
-assert.strictEqual(validasiKodeUndangan('KOD123'), true, 'KOD123 harus valid');
+assert.strictEqual(validasiKodeUndangan('WALI-001A9F2C3'), true, 'WALI-001A9F2C3 harus valid');
+assert.strictEqual(validasiKodeUndangan('wali-012abcdef'), true, 'Case-insensitive WALI-012ABCDEF harus valid');
 assert.strictEqual(validasiKodeUndangan('123'), false, '123 terlalu pendek harus invalid');
-assert.strictEqual(validasiKodeUndangan('AHMAD1234567'), false, 'Melebihi batas harus invalid');
+assert.strictEqual(validasiKodeUndangan('KODE-123456'), false, 'Prefix bukan WALI- harus invalid');
 console.log('✔ Test 3: Validasi Kode Undangan Santri-Wali BERHASIL');
 
 console.log('--- Semua test backend berhasil lolos! ---');
