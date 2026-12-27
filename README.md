@@ -103,11 +103,18 @@ node server.js
 ```
 Server berjalan di: `http://localhost:3000` (Endpoint health check: `http://localhost:3000/api/health`).
 
-### 2. Akun Demo untuk Pengujian Cepat
-- **Admin Pesantren:** `admin` / `admin123`
-- **Ustadz Pembina:** `ustadz.hasan` / `ustadz123`
-- **Santri:** `santri.ahmad` / `santri123`
-- **Wali Santri:** `wali.budi` / `wali123`
+### ## Akun Demo (Default Seeder)
+
+| Role | Username / NIS | Password | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin1234` | Ustadz Pengelola (Admin) |
+| **Ustadz** | `ustadz_ahmad` | `ustadz1234` | Ustadz Ahmad Fauzi (Halaqah Al-Fatihah) |
+| **Ustadz** | `ustadz_hidayat` | `ustadz1234` | Ustadz Hidayatullah, Lc (Halaqah Al-Ikhlas) |
+| **Santri** | `2026001` – `2026020` | `santri1234` | 20 santri sudah tergabung halaqah (contoh: `2026001` Muhammad Rizky) |
+| **Santri** | `2026021` – `2026040` | `santri1234` | 20 santri belum tergabung halaqah |
+| **Wali Santri** | `wali_budi` | `wali1234` | Budi Santoso (tertaut ke santri `2026001` Muhammad Rizky) |
+
+> **Kode Undangan Aktif (Uji Registrasi / Tambah Anak Wali):** `WALI-RZK2026` (untuk santri `2026002` — Aisyah Nur Rahma).
 
 ### 3. Menjalankan Android Client
 1. Buka folder ini di **Android Studio**.
