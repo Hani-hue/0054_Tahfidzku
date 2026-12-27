@@ -89,7 +89,7 @@ fun UstadzHomeScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp),
             contentPadding = PaddingValues(vertical = 16.dp),
@@ -136,8 +136,8 @@ fun UstadzHomeScreen(
                         leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null, tint = PrimaryGreen) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = halaqahDropdownExpanded) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = SurfaceWhite,
-                            unfocusedContainerColor = SurfaceWhite
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
                         ),
                         modifier = Modifier.fillMaxWidth().menuAnchor()
                     )
@@ -158,9 +158,9 @@ fun UstadzHomeScreen(
                                     Column {
                                         Text(h.nama, fontWeight = FontWeight.SemiBold)
                                         Text(
-                                            text = "Target: Juz ${h.targetJuz ?: "-"} • ${h.jadwal ?: "-"}",
+                                            text = "Target: Juz ${h.targetJuz ?: "-"} â€¢ ${h.jadwal ?: "-"}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextMuted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 },
@@ -295,7 +295,7 @@ private fun DashboardMiniStat(
     modifier: Modifier = Modifier
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = modifier
@@ -315,7 +315,7 @@ private fun DashboardMiniStat(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
             )
         }
@@ -329,7 +329,7 @@ fun UstadzSantriCard(
     onViewPeta: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
@@ -350,9 +350,9 @@ fun UstadzSantriCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "NIS: ${santri.nis} • Halaqah: ${santri.halaqah?.nama ?: "-"}",
+                        text = "NIS: ${santri.nis} â€¢ Halaqah: ${santri.halaqah?.nama ?: "-"}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
