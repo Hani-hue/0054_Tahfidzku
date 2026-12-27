@@ -100,7 +100,7 @@ fun BerkasLaporanScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -113,7 +113,7 @@ fun BerkasLaporanScreen(
             Text(
                 text = "Seluruh rapor PDF dan rekap CSV tersimpan di memori perangkat ini dan dapat dibuka atau dibagikan langsung.",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             // Tombol Ekspor Rapor PDF Anak (untuk Wali Santri - mendukung Multi-Anak)
@@ -139,7 +139,7 @@ fun BerkasLaporanScreen(
                         Text(
                             text = "Unduh dokumen resmi rapor capaian hafalan anak Anda ke penyimpanan lokal.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         if (daftarAnak.isEmpty()) {
                             OutlinedButton(
@@ -157,7 +157,7 @@ fun BerkasLaporanScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(anak.nama, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-                                        Text("${anak.totalAyatZiyadah} Ayat • Nilai ${anak.rataRataNilai}", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                        Text("${anak.totalAyatZiyadah} Ayat â€¢ Nilai ${anak.rataRataNilai}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Button(
                                         onClick = { laporanViewModel.exportRaporPdf(anak) },
@@ -199,7 +199,7 @@ fun BerkasLaporanScreen(
                         Text(
                             text = "Cetak dokumen resmi rapor capaian hafalan dan riwayat setoran Anda ke format PDF.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -250,7 +250,7 @@ fun BerkasLaporanScreen(
                 ) {
                     items(files) { fileItem ->
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
@@ -283,7 +283,7 @@ fun BerkasLaporanScreen(
                                         Text(
                                             text = "${fileItem.sizeFormatted} \u2022 ${fileItem.dateFormatted}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextMuted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
