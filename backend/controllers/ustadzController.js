@@ -170,7 +170,7 @@ exports.importCsvUstadz = async (req, res) => {
       const nama = row.nama_lengkap ? String(row.nama_lengkap).trim() : '';
       const rawUsername = row.username ? String(row.username).trim().replace(/^@/, '') : '';
       const kontak = row.kontak ? String(row.kontak).trim() : '';
-      const pass = row.password && String(row.password).trim().length >= 6
+      const pass = row.password && String(row.password).trim().length >= 8
         ? String(row.password).trim()
         : 'ustadz1234';
 
@@ -226,20 +226,25 @@ exports.importCsvUstadz = async (req, res) => {
 };
 
 exports.deleteUstadz = async (req, res) => {
+  const transaction = await sequelize.transaction();
   try {
     const { id } = req.params;
-    const ustadz = await Ustadz.findByPk(id);
+    const ustadz = await Ustadz.findByPk(id, { transaction });
     if (!ustadz) {
+      await transaction.rollback();
       return res.status(404).json({ success: false, message: 'Data ustadz tidak ditemukan' });
     }
 
-    if (ustadz.pengguna_id) {
-      await User.destroy({ where: { id: ustadz.pengguna_id } });
+    const penggunaId = ustadz.pengguna_id;
+    await ustadz.destroy({ transaction });
+    if (penggunaId) {
+      await User.destroy({ where: { id: penggunaId }, transaction });
     }
-    await ustadz.destroy();
 
+    await transaction.commit();
     return res.json({ success: true, message: 'Ustadz berhasil dihapus' });
   } catch (error) {
+    await transaction.rollback();
     console.error('deleteUstadz error:', error);
     return res.status(500).json({ success: false, message: 'Gagal menghapus ustadz' });
   }

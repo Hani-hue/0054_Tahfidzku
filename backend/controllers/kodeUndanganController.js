@@ -35,8 +35,13 @@ exports.createKodeUndangan = async (req, res) => {
     const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
     const kode = `WALI-${santri.nis.slice(-3)}${randomSuffix}`;
 
+    const hari = parseInt(masa_berlaku_hari, 10);
+    if (isNaN(hari) || hari < 1 || hari > 365) {
+      return res.status(400).json({ success: false, message: 'masa_berlaku_hari harus berupa angka antara 1 sampai 365' });
+    }
+
     const berlakuHingga = new Date();
-    berlakuHingga.setDate(berlakuHingga.getDate() + parseInt(masa_berlaku_hari));
+    berlakuHingga.setDate(berlakuHingga.getDate() + hari);
 
     const newCode = await KodeUndangan.create({
       kode,
