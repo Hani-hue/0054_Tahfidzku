@@ -80,12 +80,12 @@ fun KodeUndanganScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
         ) {
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = SurfaceWhite,
+                containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = PrimaryGreen
             ) {
                 Tab(
@@ -118,7 +118,7 @@ fun KodeUndanganScreen(
                     Text(
                         text = "Kode ini dibagikan ke orang tua/wali santri untuk mendaftarkan akun wali mereka.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     if (kodeList.isEmpty()) {
@@ -130,7 +130,7 @@ fun KodeUndanganScreen(
                         ) {
                             items(kodeList) { item ->
                                 Card(
-                                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -156,7 +156,7 @@ fun KodeUndanganScreen(
                                             Text(
                                                 text = "Berlaku hingga: ${item.berlakuHingga.take(10)}",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
 
@@ -200,7 +200,7 @@ fun KodeUndanganScreen(
                     Text(
                         text = "Jika wali santri lupa kata sandi, ketuk ikon kunci untuk mereset ke sandi sementara 'password1234'.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     if (waliAccounts.isEmpty()) {
@@ -212,7 +212,7 @@ fun KodeUndanganScreen(
                         ) {
                             items(waliAccounts) { wali ->
                                 Card(
-                                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -232,7 +232,7 @@ fun KodeUndanganScreen(
                                             Text(
                                                 text = "Username: @${wali.username}",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
 
