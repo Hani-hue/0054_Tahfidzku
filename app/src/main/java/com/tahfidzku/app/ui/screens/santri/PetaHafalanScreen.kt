@@ -62,14 +62,14 @@ fun PetaHafalanScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Legend
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -132,7 +132,7 @@ fun PetaHafalanScreen(
                         modifier = Modifier.fillMaxWidth().height(8.dp),
                         color = PrimaryGreen
                     )
-                    Text("Persentase: $persen%", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                    Text("Persentase: $persen%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {
@@ -152,7 +152,7 @@ fun JuzGridItem(
     val (bgColor, textColor) = when (juz.status) {
         "SUDAH" -> Pair(StatusSuccess, SurfaceWhite)
         "SEDANG" -> Pair(Color(0xFFF59E0B), SurfaceWhite)
-        else -> Pair(Color(0xFFE2E8F0), TextDark)
+        else -> Pair(Color(0xFFE2E8F0), MaterialTheme.colorScheme.onSurface)
     }
 
     Box(
