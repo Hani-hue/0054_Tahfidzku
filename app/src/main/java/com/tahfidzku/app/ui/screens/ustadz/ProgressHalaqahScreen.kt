@@ -81,7 +81,7 @@ fun ProgressHalaqahScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -104,8 +104,8 @@ fun ProgressHalaqahScreen(
                                 leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null, tint = PrimaryGreen) },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = halaqahDropdownExpanded) },
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = SurfaceWhite,
-                                    unfocusedContainerColor = SurfaceWhite
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
                                 ),
                                 modifier = Modifier.fillMaxWidth().menuAnchor()
                             )
@@ -161,7 +161,7 @@ fun ProgressHalaqahScreen(
                             }
                             perhatianList.forEach { p ->
                                 Text(
-                                    text = "• ${p.nama} (${p.hariTanpaSetoran})",
+                                    text = "â€¢ ${p.nama} (${p.hariTanpaSetoran})",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = StatusError
                                 )
@@ -194,7 +194,7 @@ fun ProgressHalaqahScreen(
                     // --- Kartu Indikator Agregat ---
                     item {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             shape = MaterialTheme.shapes.large,
                             modifier = Modifier.fillMaxWidth()
@@ -233,13 +233,13 @@ fun ProgressHalaqahScreen(
                                             Icon(
                                                 Icons.Default.CalendarMonth,
                                                 contentDescription = null,
-                                                tint = TextMuted,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Text(
                                                 text = "Tenggat: ${header.targetDeadline}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -249,7 +249,7 @@ fun ProgressHalaqahScreen(
                                     text = "Target Hafalan: Juz ${header.targetJuz}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = TextDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 HorizontalDivider()
@@ -263,7 +263,7 @@ fun ProgressHalaqahScreen(
                                         Text(
                                             text = "Rata-Rata Capaian Halaqah",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TextMuted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Text(
                                             text = "${agregat.rataRataPersen}% Tuntas",
@@ -275,7 +275,7 @@ fun ProgressHalaqahScreen(
                                     LinearProgressIndicator(
                                         progress = { agregat.rataRataPersen / 100f },
                                         color = PrimaryGreen,
-                                        trackColor = BackgroundLight,
+                                        trackColor = MaterialTheme.colorScheme.background,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(10.dp)
@@ -288,7 +288,7 @@ fun ProgressHalaqahScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Card(
-                                        colors = CardDefaults.cardColors(containerColor = BackgroundLight),
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
                                         shape = MaterialTheme.shapes.small,
                                         modifier = Modifier.weight(1f)
                                     ) {
@@ -296,7 +296,7 @@ fun ProgressHalaqahScreen(
                                             modifier = Modifier.padding(10.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text("Anggota", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                            Text("Anggota", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text("${header.totalSantri}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                         }
                                     }
@@ -336,7 +336,7 @@ fun ProgressHalaqahScreen(
                     // --- Progress Bar Per Juz Target ---
                     item {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
@@ -373,7 +373,7 @@ fun ProgressHalaqahScreen(
                                         LinearProgressIndicator(
                                             progress = { pJuz.persenLulus / 100f },
                                             color = if (pJuz.persenLulus >= 70) PrimaryGreen else if (pJuz.persenLulus >= 40) Color(0xFFF59E0B) else StatusError,
-                                            trackColor = BackgroundLight,
+                                            trackColor = MaterialTheme.colorScheme.background,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(8.dp)
@@ -383,9 +383,9 @@ fun ProgressHalaqahScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
-                                                text = "• ${pJuz.santriSelesai} Khatam  • ${pJuz.santriProses} Proses  • ${pJuz.santriBelum} Belum Mulai",
+                                                text = "â€¢ ${pJuz.santriSelesai} Khatam  â€¢ ${pJuz.santriProses} Proses  â€¢ ${pJuz.santriBelum} Belum Mulai",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -410,7 +410,7 @@ fun ProgressHalaqahScreen(
                     } else {
                         items(report.santri) { s ->
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                 shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth()
@@ -433,7 +433,7 @@ fun ProgressHalaqahScreen(
                                             Text(
                                                 text = "NIS: ${s.nis}",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
 
@@ -495,12 +495,12 @@ fun ProgressHalaqahScreen(
                                             val badgeBg = when (j.status) {
                                                 "KHATAM" -> Color(0xFFDCFCE7)
                                                 "SEDANG" -> Color(0xFFFEF3C7)
-                                                else -> BackgroundLight
+                                                else -> MaterialTheme.colorScheme.background
                                             }
                                             val badgeTextColor = when (j.status) {
                                                 "KHATAM" -> PrimaryGreen
                                                 "SEDANG" -> Color(0xFFD97706)
-                                                else -> TextMuted
+                                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                                             }
                                             Surface(
                                                 color = badgeBg,
