@@ -38,7 +38,7 @@ fun TambahAnakScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -55,7 +55,7 @@ fun TambahAnakScreen(
             )
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth()
             ) {
