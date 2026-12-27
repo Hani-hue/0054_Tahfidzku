@@ -158,7 +158,7 @@ fun InputSetoranScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
                 .padding(16.dp),
@@ -166,7 +166,7 @@ fun InputSetoranScreen(
         ) {
             // LANGKAH 1: PILIH SANTRI (SEARCHABLE PICKER, BUKAN DROPDOWN) & JENIS SETORAN
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -188,10 +188,10 @@ fun InputSetoranScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .border(
                                 width = 1.dp,
-                                color = if (selectedSantri != null) PrimaryGreen else TextMuted.copy(alpha = 0.4f),
+                                color = if (selectedSantri != null) PrimaryGreen else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                 shape = RoundedCornerShape(12.dp)
                             )
-                            .background(if (selectedSantri != null) PrimaryGreen.copy(alpha = 0.06f) else BackgroundLight)
+                            .background(if (selectedSantri != null) PrimaryGreen.copy(alpha = 0.06f) else MaterialTheme.colorScheme.background)
                             .clickable { showSantriPickerDialog = true }
                             .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -212,13 +212,13 @@ fun InputSetoranScreen(
                                     text = selectedSantri?.namaLengkap ?: "Ketuk untuk Cari & Pilih Santri *",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (selectedSantri != null) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selectedSantri != null) TextDark else TextMuted
+                                    color = if (selectedSantri != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 if (selectedSantri != null) {
                                     Text(
-                                        text = "NIS: ${selectedSantri.nis} • ${selectedSantri.halaqah?.nama ?: "Belum ada halaqah"}",
+                                        text = "NIS: ${selectedSantri.nis} â€¢ ${selectedSantri.halaqah?.nama ?: "Belum ada halaqah"}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -231,7 +231,7 @@ fun InputSetoranScreen(
                     }
 
                     // Pilihan Jenis Setoran: ZIYADAH / SABQI / MANZIL
-                    Text("Jenis Setoran:", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                    Text("Jenis Setoran:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -249,7 +249,7 @@ fun InputSetoranScreen(
 
             // LANGKAH 2: SURAH & RENTANG AYAT (VALIDASI OTOMATIS)
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -387,7 +387,7 @@ fun InputSetoranScreen(
 
             // LANGKAH 3: PENILAIAN (DIAWALI ANGKA 0)
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -410,7 +410,7 @@ fun InputSetoranScreen(
                     }
 
                     Text(
-                        text = "Nilai Rata-rata: ${formState.nilaiRataRata} • Status: ${formState.statusOtomatis}",
+                        text = "Nilai Rata-rata: ${formState.nilaiRataRata} â€¢ Status: ${formState.statusOtomatis}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -478,7 +478,7 @@ fun InputSetoranScreen(
 
             // LANGKAH 4: CATATAN & SIMPAN
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -604,7 +604,7 @@ private fun SantriPickerDialog(
                     Text(
                         text = "Santri tidak ditemukan.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 } else {
@@ -618,7 +618,7 @@ private fun SantriPickerDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) PrimaryGreen.copy(alpha = 0.12f) else BackgroundLight)
+                                    .background(if (isSelected) PrimaryGreen.copy(alpha = 0.12f) else MaterialTheme.colorScheme.background)
                                     .clickable { onSelect(santri) }
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -629,12 +629,12 @@ private fun SantriPickerDialog(
                                         text = santri.namaLengkap,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) PrimaryGreen else TextDark
+                                        color = if (isSelected) PrimaryGreen else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "NIS: ${santri.nis} • ${santri.halaqah?.nama ?: "-"}",
+                                        text = "NIS: ${santri.nis} â€¢ ${santri.halaqah?.nama ?: "-"}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 if (isSelected) {
