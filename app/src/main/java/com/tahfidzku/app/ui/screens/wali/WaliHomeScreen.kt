@@ -58,7 +58,7 @@ fun WaliHomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -140,7 +140,7 @@ fun WaliChildCard(
     onViewRiwayat: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
@@ -156,7 +156,7 @@ fun WaliChildCard(
             ) {
                 Column {
                     Text(santri.namaLengkap, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("NIS: ${santri.nis} • Halaqah: ${santri.halaqah?.nama ?: "-"}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                    Text("NIS: ${santri.nis} â€¢ Halaqah: ${santri.halaqah?.nama ?: "-"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
