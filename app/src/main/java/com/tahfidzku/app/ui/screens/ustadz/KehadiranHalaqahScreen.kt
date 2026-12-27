@@ -129,12 +129,12 @@ fun KehadiranHalaqahScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
         ) {
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = SurfaceWhite,
+                containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = PrimaryGreen
             ) {
                 Tab(
@@ -194,8 +194,8 @@ fun KehadiranHalaqahScreen(
                             leadingIcon = { Icon(Icons.Default.AccessTime, contentDescription = null, tint = PrimaryGreen) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sesiDropdownExpanded) },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = SurfaceWhite,
-                                unfocusedContainerColor = SurfaceWhite
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface
                             ),
                             modifier = Modifier.fillMaxWidth().menuAnchor()
                         )
@@ -220,7 +220,7 @@ fun KehadiranHalaqahScreen(
                         val rekap = (kehadiranState as KehadiranListUiState.Success).rekap
                         if (rekap != null) {
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                 shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -342,7 +342,7 @@ fun KehadiranHalaqahScreen(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         label = { Text("Cari santri di rekap kehadiran...") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
@@ -360,7 +360,7 @@ fun KehadiranHalaqahScreen(
                             val persenHadir = if (totalSesi > 0) ((rekap?.hadir ?: 0) * 100) / totalSesi else 0
 
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth()
@@ -387,19 +387,19 @@ fun KehadiranHalaqahScreen(
                                     LinearProgressIndicator(
                                         progress = { persenHadir / 100f },
                                         color = PrimaryGreen,
-                                        trackColor = BackgroundLight,
+                                        trackColor = MaterialTheme.colorScheme.background,
                                         modifier = Modifier.fillMaxWidth().height(8.dp)
                                     )
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text("Total Catatan: $totalSesi", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                                        Text("Total Catatan: $totalSesi", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(
                                             "H:${rekap?.hadir ?: 0}  I:${rekap?.izin ?: 0}  S:${rekap?.sakit ?: 0}  A:${rekap?.alpa ?: 0}",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = TextDark
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                 }
@@ -434,7 +434,7 @@ fun KehadiranHalaqahScreen(
                                         val sesiSummary = records.joinToString(", ") { "${it.sesi} (${it.status})" }
 
                                         Card(
-                                            colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                             shape = MaterialTheme.shapes.medium,
                                             modifier = Modifier.fillMaxWidth()
@@ -451,13 +451,13 @@ fun KehadiranHalaqahScreen(
                                                     Column(modifier = Modifier.weight(1f)) {
                                                         Text(santri.namaLengkap, fontWeight = FontWeight.Bold)
                                                         Text(
-                                                            "NIS: ${santri.nis} • Total: ${records.size} sesi",
+                                                            "NIS: ${santri.nis} â€¢ Total: ${records.size} sesi",
                                                             style = MaterialTheme.typography.bodySmall,
-                                                            color = TextMuted
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
                                                     if (records.isEmpty()) {
-                                                        Text("Belum ada", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                                        Text("Belum ada", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                     } else {
                                                         Text(
                                                             text = "H:$hCount I:$iCount S:$sCount A:$aCount",
@@ -471,7 +471,7 @@ fun KehadiranHalaqahScreen(
                                                     Text(
                                                         text = "Sesi: $sesiSummary",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = TextMuted
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                 }
                                             }
@@ -494,7 +494,7 @@ fun PresensiSantriCard(
     onStatusSelected: (String) -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
