@@ -34,7 +34,7 @@ fun LoadingView(modifier: Modifier = Modifier, message: String = "Memuat data...
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -72,7 +72,7 @@ fun ErrorRetryView(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             // NFR-16: Tombol berukuran minimal 48 dp
@@ -105,7 +105,7 @@ fun EmptyView(
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }
@@ -123,12 +123,12 @@ fun SearchFilterBar(
         onValueChange = onQueryChange,
         placeholder = { Text(placeholder) },
         leadingIcon = {
-            Icon(Icons.Default.Search, contentDescription = "Cari", tint = TextMuted)
+            Icon(Icons.Default.Search, contentDescription = "Cari", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Default.Close, contentDescription = "Hapus", tint = TextMuted)
+                    Icon(Icons.Default.Close, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
