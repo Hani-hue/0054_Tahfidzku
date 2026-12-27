@@ -69,7 +69,7 @@ fun AdminDashboardScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
                 .padding(16.dp),
@@ -150,7 +150,7 @@ fun AdminDashboardScreen(
             } else emptyList()
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -181,7 +181,7 @@ fun AdminDashboardScreen(
                         Text(
                             text = "Alhamdulillah, seluruh santri aktif menyetorkan hafalan.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         perhatianList.take(3).forEach { s ->
@@ -193,7 +193,7 @@ fun AdminDashboardScreen(
                             ) {
                                 Column {
                                     Text(s.nama, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                    Text(s.halaqah, style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                                    Text(s.halaqah, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Text(
                                     s.hariTanpaSetoran,
@@ -244,7 +244,7 @@ fun StatCard(
     onClick: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = modifier.clickable { onClick() }
@@ -256,7 +256,7 @@ fun StatCard(
         ) {
             Icon(icon, contentDescription = null, tint = PrimaryGreen, modifier = Modifier.size(28.dp))
             Text(count, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text(title, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+            Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -269,7 +269,7 @@ fun QuickActionItem(
     onClick: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = MaterialTheme.shapes.medium,
         modifier = modifier.clickable { onClick() }
     ) {
