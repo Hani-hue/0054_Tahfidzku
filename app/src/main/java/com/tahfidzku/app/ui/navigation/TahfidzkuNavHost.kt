@@ -44,6 +44,8 @@ fun TahfidzkuNavHost(
         laporanViewModel.setActiveOwner(ownerKey)
     }
 
+    // Routing berbasis role di sisi Android (RBAC UI):
+    // Nilai `role` berasal dari respons login backend dan disimpan di TokenDataStore (UserSession).
     fun navigateByRole(role: String) {
         val destination = when (role.uppercase()) {
             "ADMIN" -> Screen.AdminDashboard.route

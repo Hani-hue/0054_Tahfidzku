@@ -1,3 +1,8 @@
+/**
+ * RBAC tingkat data (kepemilikan/cakupan data) untuk seluruh controller backend.
+ * Memakai objek `req.user` (id dan role dari JWT hasil `verifyToken`) agar pengguna
+ * tidak bisa mengintip atau mengubah data santri/halaqah milik orang lain lewat API.
+ */
 const { Op } = require('sequelize');
 const { Santri, Ustadz, Halaqah, Wali, WaliSantri } = require('../models');
 
@@ -76,6 +81,9 @@ const getAuthorizedSantriIds = async (user) => {
   return [];
 };
 
+/**
+ * Mengecek apakah pengguna (`req.user`) berhak mengakses satu data santri tertentu.
+ */
 const canAccessSantri = async (user, santriId) => {
   const idNum = parseInt(santriId, 10);
   if (isNaN(idNum)) return false;
@@ -84,6 +92,9 @@ const canAccessSantri = async (user, santriId) => {
   return allowedIds.includes(idNum);
 };
 
+/**
+ * Mengecek apakah pengguna (`req.user`) berhak mengakses satu data halaqah tertentu.
+ */
 const canAccessHalaqah = async (user, halaqahId) => {
   const idNum = parseInt(halaqahId, 10);
   if (isNaN(idNum)) return false;
