@@ -7,7 +7,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -15,33 +14,47 @@ import androidx.core.view.WindowCompat
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryGreen,
     onPrimary = SurfaceWhite,
-    primaryContainer = LightGold,
-    onPrimaryContainer = PrimaryGreen,
+    primaryContainer = PrimaryContainerLight,
+    onPrimaryContainer = OnPrimaryContainerLight,
     secondary = SecondaryGreen,
-    onSecondary = SurfaceWhite,
+    onSecondary = OnPrimaryContainerLight,
+    tertiary = AccentGold,
+    onTertiary = OnAccentGold,
     background = BackgroundLight,
     surface = SurfaceWhite,
-    surfaceVariant = Color(0xFFF1F5F1),
+    surfaceVariant = SurfaceVariantLight,
     onBackground = TextDark,
     onSurface = TextDark,
     onSurfaceVariant = TextMuted,
-    outlineVariant = BorderLight
+    outline = BorderLight,
+    outlineVariant = BorderLight,
+    error = StatusError,
+    onError = SurfaceWhite,
+    errorContainer = ErrorContainer,
+    onErrorContainer = OnErrorContainer
 )
 
 private val DarkColorScheme = darkColorScheme(
     primary = DarkPrimaryGreen,
-    onPrimary = DarkBackground,
+    onPrimary = DarkOnPrimary,
     primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = DarkTextPrimary,
+    onPrimaryContainer = DarkOnPrimaryContainer,
     secondary = DarkSecondaryGreen,
-    onSecondary = DarkBackground,
+    onSecondary = DarkOnPrimary,
+    tertiary = AccentGold,
+    onTertiary = OnAccentGold,
     background = DarkBackground,
     surface = DarkSurface,
     surfaceVariant = DarkSurfaceVariant,
     onBackground = DarkTextPrimary,
     onSurface = DarkTextPrimary,
     onSurfaceVariant = DarkTextMuted,
-    outlineVariant = DarkBorder
+    outline = DarkBorder,
+    outlineVariant = DarkBorder,
+    error = StatusError,
+    onError = SurfaceWhite,
+    errorContainer = OnErrorContainer,
+    onErrorContainer = ErrorContainer
 )
 
 @Composable
@@ -62,6 +75,7 @@ fun TahfidzkuTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = TahfidzkuShapes,
         content = content
     )
 }

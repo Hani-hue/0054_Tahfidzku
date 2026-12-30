@@ -20,19 +20,20 @@ fun StatusBadge(
     modifier: Modifier = Modifier
 ) {
     val (bgColor, textColor) = when (status.uppercase()) {
-        "MUMTAZ", "LULUS", "HADIR", "TERCAPAI", "AKTIF" -> Pair(Color(0xFFDCFCE7), StatusSuccess)
-        "JAYYID JIDDAN", "SESUAI JALUR" -> Pair(Color(0xFFE0F2FE), StatusInfo)
-        "JAYYID", "IZIN" -> Pair(Color(0xFFFEF9C3), Color(0xFF854D0E))
-        "MAQBUL", "SAKIT", "SEDANG" -> Pair(Color(0xFFFFEDD5), Color(0xFFC2410C))
-        "PERLU DIULANG", "ULANG", "ALPA", "TERTINGGAL", "NONAKTIF", "BELUM" -> Pair(Color(0xFFFEE2E2), StatusError)
+        "MUMTAZ" -> Pair(LightGold, OnLightGold)
+        "LULUS", "HADIR", "TERCAPAI", "AKTIF", "SUDAH", "KHATAM" -> Pair(SuccessContainer, OnSuccessContainer)
+        "JAYYID JIDDAN", "SESUAI JALUR", "TERPAKAI" -> Pair(InfoContainer, OnInfoContainer)
+        "JAYYID", "IZIN" -> Pair(WarningContainer, OnWarningContainer)
+        "MAQBUL", "SAKIT", "SEDANG" -> Pair(Color(0xFFFFEDD5), Color(0xFF9A3412))
+        "PERLU DIULANG", "ULANG", "ALPA", "TERTINGGAL", "NONAKTIF", "BELUM", "DICABUT" -> Pair(ErrorContainer, OnErrorContainer)
         else -> Pair(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(9999.dp))
             .background(bgColor)
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(
             text = status,
