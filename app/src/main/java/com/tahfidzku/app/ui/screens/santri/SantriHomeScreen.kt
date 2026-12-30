@@ -87,7 +87,7 @@ fun SantriHomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
                 .padding(16.dp),
@@ -132,7 +132,7 @@ fun SantriHomeScreen(
 
                     // --- Card Info Halaqah dari data progress ---
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
@@ -151,7 +151,7 @@ fun SantriHomeScreen(
                                 modifier = Modifier.size(28.dp)
                             )
                             Column {
-                                Text("Halaqah Saya", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                Text("Halaqah Saya", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
                                     halaqahNama.ifBlank { "Belum ditugaskan" },
                                     fontWeight = FontWeight.Bold,
@@ -264,7 +264,7 @@ fun SantriHomeScreen(
                             val persenHadir = if (totalSesi > 0) ((rekap?.hadir ?: 0) * 100) / totalSesi else 0
 
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                 shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth()
@@ -308,7 +308,7 @@ fun SantriHomeScreen(
                                         Text(
                                             text = "Riwayat Presensi Terbaru",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = TextMuted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         kState.list.take(5).forEach { absen ->
                                             Row(
@@ -318,7 +318,7 @@ fun SantriHomeScreen(
                                             ) {
                                                 Column {
                                                     Text(absen.tanggal, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                                                    Text(absen.sesi, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                                    Text(absen.sesi, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 StatusBadge(status = absen.status)
                                             }
@@ -327,7 +327,7 @@ fun SantriHomeScreen(
                                         Text(
                                             text = "Belum ada catatan presensi.",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = TextMuted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -338,14 +338,14 @@ fun SantriHomeScreen(
                         }
                         else -> {
                             Card(
-                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                 shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = "Memuat data presensi kehadiran...",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextMuted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(14.dp)
                                 )
                             }
@@ -364,7 +364,7 @@ fun SantriHomeScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
@@ -390,7 +390,7 @@ fun SantriHomeScreen(
                                                         0 -> Color(0xFFF59E0B)
                                                         1 -> Color(0xFF9CA3AF)
                                                         2 -> Color(0xFFCD7C32)
-                                                        else -> TextMuted
+                                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                                                     },
                                                     fontSize = 14.sp
                                                 )
@@ -398,14 +398,14 @@ fun SantriHomeScreen(
                                                     text = if (isMe) "${santriReport.nama} (Saya)" else santriReport.nama,
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = if (isMe) FontWeight.Bold else FontWeight.Normal,
-                                                    color = if (isMe) PrimaryGreen else TextDark
+                                                    color = if (isMe) PrimaryGreen else MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                             Text(
                                                 text = "${santriReport.totalAyatZiyadah} Ayat (~${santriReport.estimasiJuz} Juz)",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = if (isMe) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (isMe) PrimaryGreen else TextMuted
+                                                color = if (isMe) PrimaryGreen else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         if (index < rekanHalaqah.size - 1) HorizontalDivider()
@@ -427,7 +427,7 @@ fun MetricBox(
     modifier: Modifier = Modifier
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = modifier
@@ -436,9 +436,9 @@ fun MetricBox(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(title, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+            Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = PrimaryGreen)
-            Text(subValue, style = MaterialTheme.typography.bodySmall, color = TextDark)
+            Text(subValue, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }

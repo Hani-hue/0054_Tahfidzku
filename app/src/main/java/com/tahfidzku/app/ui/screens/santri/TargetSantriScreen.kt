@@ -52,7 +52,7 @@ fun TargetSantriScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -88,7 +88,7 @@ fun TargetSantriScreen(
 @Composable
 fun TargetCard(target: TargetHafalan) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
@@ -112,7 +112,7 @@ fun TargetCard(target: TargetHafalan) {
                     Text(
                         text = "Periode: ${target.periode_mulai} s/d ${target.periode_akhir}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 StatusBadge(status = target.status_capaian)
