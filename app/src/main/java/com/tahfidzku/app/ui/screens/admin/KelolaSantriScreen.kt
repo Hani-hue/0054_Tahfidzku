@@ -291,7 +291,7 @@ fun KelolaSantriScreen(
                                 )
                                 parsedCsvSantri.take(3).forEach { s ->
                                     Text(
-                                        text = "â€¢ ${s.nis} - ${s.namaLengkap}",
+                                        text = "• ${s.nis} - ${s.namaLengkap}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -367,7 +367,7 @@ fun SantriItemCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "NIS: ${santri.nis} â€¢ Angkatan: ${santri.angkatan ?: "2026"}",
+                    text = "NIS: ${santri.nis} • Angkatan: ${santri.angkatan ?: "2026"}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

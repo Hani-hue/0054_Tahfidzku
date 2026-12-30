@@ -158,7 +158,7 @@ fun UstadzHomeScreen(
                                     Column {
                                         Text(h.nama, fontWeight = FontWeight.SemiBold)
                                         Text(
-                                            text = "Target: Juz ${h.targetJuz ?: "-"} â€¢ ${h.jadwal ?: "-"}",
+                                            text = "Target: Juz ${h.targetJuz ?: "-"} • ${h.jadwal ?: "-"}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -350,7 +350,7 @@ fun UstadzSantriCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "NIS: ${santri.nis} â€¢ Halaqah: ${santri.halaqah?.nama ?: "-"}",
+                        text = "NIS: ${santri.nis} • Halaqah: ${santri.halaqah?.nama ?: "-"}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

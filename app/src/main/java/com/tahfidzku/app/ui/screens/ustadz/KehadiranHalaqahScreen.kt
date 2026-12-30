@@ -451,7 +451,7 @@ fun KehadiranHalaqahScreen(
                                                     Column(modifier = Modifier.weight(1f)) {
                                                         Text(santri.namaLengkap, fontWeight = FontWeight.Bold)
                                                         Text(
-                                                            "NIS: ${santri.nis} â€¢ Total: ${records.size} sesi",
+                                                            "NIS: ${santri.nis} • Total: ${records.size} sesi",
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )

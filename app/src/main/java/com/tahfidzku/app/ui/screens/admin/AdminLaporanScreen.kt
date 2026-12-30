@@ -247,7 +247,7 @@ fun AdminLaporanScreen(
                                     Column {
                                         Text(h.nama, fontWeight = FontWeight.SemiBold)
                                         Text(
-                                            text = "Pembimbing: ${h.ustadz?.namaLengkap ?: "-"} â€¢ Target Juz ${h.targetJuz ?: "-"}",
+                                            text = "Pembimbing: ${h.ustadz?.namaLengkap ?: "-"} • Target Juz ${h.targetJuz ?: "-"}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -357,7 +357,7 @@ fun AdminLaporanScreen(
                                                     color = SurfaceWhite
                                                 )
                                                 Text(
-                                                    text = "Target: Juz ${report.halaqah.targetJuz} â€¢ Tenggat: ${report.halaqah.targetDeadline ?: "-"}",
+                                                    text = "Target: Juz ${report.halaqah.targetJuz} • Tenggat: ${report.halaqah.targetDeadline ?: "-"}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = SurfaceWhite.copy(alpha = 0.85f)
                                                 )
@@ -439,7 +439,7 @@ fun AdminLaporanScreen(
                                                     ) {
                                                         Column(modifier = Modifier.weight(1f)) {
                                                             Text(s.nama, fontWeight = FontWeight.Bold)
-                                                            Text("NIS: ${s.nis} â€¢ ${s.juzSelesaiCount}/${s.totalTargetJuz} Juz Tuntas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                            Text("NIS: ${s.nis} • ${s.juzSelesaiCount}/${s.totalTargetJuz} Juz Tuntas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                         }
                                                         Text(
                                                             text = "${s.persenKeseluruhan}%",
@@ -454,7 +454,7 @@ fun AdminLaporanScreen(
                                                         modifier = Modifier.fillMaxWidth().height(6.dp)
                                                     )
                                                     if (s.statusPerJuz.isNotEmpty()) {
-                                                        val detailJuz = s.statusPerJuz.joinToString("  â€¢  ") { j ->
+                                                        val detailJuz = s.statusPerJuz.joinToString("  •  ") { j ->
                                                             "Juz ${j.juz}: ${j.persen}%"
                                                         }
                                                         Text(
@@ -549,7 +549,7 @@ fun AdminLaporanScreen(
                                                 modifier = Modifier.fillMaxWidth().height(8.dp)
                                             )
                                             Text(
-                                                text = "Total: $totalSesi sesi  â€¢  Hadir: ${rekap?.hadir ?: 0} | Izin: ${rekap?.izin ?: 0} | Sakit: ${rekap?.sakit ?: 0} | Alpa: ${rekap?.alpa ?: 0}",
+                                                text = "Total: $totalSesi sesi  •  Hadir: ${rekap?.hadir ?: 0} | Izin: ${rekap?.izin ?: 0} | Sakit: ${rekap?.sakit ?: 0} | Alpa: ${rekap?.alpa ?: 0}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -639,7 +639,7 @@ fun AdminLaporanScreen(
                                                         Column(modifier = Modifier.weight(1f)) {
                                                             Text(santri.namaLengkap, fontWeight = FontWeight.Bold)
                                                             Text(
-                                                                text = "NIS: ${santri.nis} â€¢ ${santri.halaqah?.nama ?: "Belum ada halaqah"}",
+                                                                text = "NIS: ${santri.nis} • ${santri.halaqah?.nama ?: "Belum ada halaqah"}",
                                                                 style = MaterialTheme.typography.bodySmall,
                                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                                             )
@@ -698,7 +698,7 @@ fun LaporanItemCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "NIS: ${item.nis} â€¢ Halaqah: ${item.halaqah}",
+                        text = "NIS: ${item.nis} • Halaqah: ${item.halaqah}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -219,7 +219,7 @@ fun SetoranCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${setoran.tanggal} â€¢ ${setoran.jenis}",
+                        text = "${setoran.tanggal} • ${setoran.jenis}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -338,7 +338,7 @@ private fun EditSetoranDialog(
             Column {
                 Text("Edit Data Setoran", fontWeight = FontWeight.Bold)
                 Text(
-                    text = "${setoran.santri?.namaLengkap ?: "Santri"} â€¢ ${setoran.tanggal}",
+                    text = "${setoran.santri?.namaLengkap ?: "Santri"} • ${setoran.tanggal}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

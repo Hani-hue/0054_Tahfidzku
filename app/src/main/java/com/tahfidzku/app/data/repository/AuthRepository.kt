@@ -5,6 +5,8 @@ import com.tahfidzku.app.data.local.UserSession
 import com.tahfidzku.app.data.model.*
 import com.tahfidzku.app.data.remote.TahfidzkuApiService
 import kotlinx.coroutines.flow.Flow
+import org.json.JSONObject
+import retrofit2.Response
 
 interface AuthRepository {
     val sessionStream: Flow<UserSession>
@@ -21,6 +23,21 @@ class NetworkAuthRepository(
 
     override val sessionStream: Flow<UserSession> = tokenDataStore.userSessionFlow
 
+    private fun <T> extractErrorMessage(response: Response<ApiResponse<T>>, fallback: String): String {
+        val bodyMessage = response.body()?.message
+        if (!bodyMessage.isNullOrBlank()) return bodyMessage
+
+        val rawError = response.errorBody()?.string().orEmpty()
+        if (rawError.isBlank()) return fallback
+
+        return try {
+            val json = JSONObject(rawError)
+            json.optString("message").ifBlank { fallback }
+        } catch (_: Exception) {
+            fallback
+        }
+    }
+
     override suspend fun login(request: LoginRequest): Result<User> {
         return try {
             val response = apiService.login(request)
@@ -29,7 +46,7 @@ class NetworkAuthRepository(
                 tokenDataStore.saveSession(data.accessToken, data.refreshToken, data.user)
                 Result.success(data.user)
             } else {
-                val err = response.body()?.message ?: response.errorBody()?.string() ?: "Gagal login"
+                val err = extractErrorMessage(response, "Username atau kata sandi salah")
                 Result.failure(Exception(err))
             }
         } catch (e: Exception) {
@@ -45,7 +62,7 @@ class NetworkAuthRepository(
                 tokenDataStore.saveSession(data.accessToken, data.refreshToken, data.user)
                 Result.success(data.user)
             } else {
-                val err = response.body()?.message ?: "Gagal mendaftar wali"
+                val err = extractErrorMessage(response, "Gagal mendaftar wali")
                 Result.failure(Exception(err))
             }
         } catch (e: Exception) {
@@ -74,7 +91,7 @@ class NetworkAuthRepository(
                 tokenDataStore.setPasswordChanged()
                 Result.success(Unit)
             } else {
-                val err = response.body()?.message ?: "Gagal mengubah kata sandi"
+                val err = extractErrorMessage(response, "Gagal mengubah kata sandi")
                 Result.failure(Exception(err))
             }
         } catch (e: Exception) {

@@ -186,7 +186,7 @@ fun KelolaUstadzScreen(
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = "Kontak: ${ustadz.kontak ?: "-"} â€¢ Akun: @${ustadz.user?.username ?: "-"}",
+                                                text = "Kontak: ${ustadz.kontak ?: "-"} • Akun: @${ustadz.user?.username ?: "-"}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -321,7 +321,7 @@ fun KelolaUstadzScreen(
                                 )
                                 parsedCsvUstadz.take(3).forEach { u ->
                                     Text(
-                                        text = "â€¢ ${u.namaLengkap} (@${u.username})",
+                                        text = "• ${u.namaLengkap} (@${u.username})",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )

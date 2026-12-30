@@ -157,7 +157,7 @@ fun BerkasLaporanScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(anak.nama, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-                                        Text("${anak.totalAyatZiyadah} Ayat â€¢ Nilai ${anak.rataRataNilai}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${anak.totalAyatZiyadah} Ayat • Nilai ${anak.rataRataNilai}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Button(
                                         onClick = { laporanViewModel.exportRaporPdf(anak) },

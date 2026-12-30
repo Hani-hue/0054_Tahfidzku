@@ -161,7 +161,7 @@ fun ProgressHalaqahScreen(
                             }
                             perhatianList.forEach { p ->
                                 Text(
-                                    text = "â€¢ ${p.nama} (${p.hariTanpaSetoran})",
+                                    text = "• ${p.nama} (${p.hariTanpaSetoran})",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = StatusError
                                 )
@@ -383,7 +383,7 @@ fun ProgressHalaqahScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
-                                                text = "â€¢ ${pJuz.santriSelesai} Khatam  â€¢ ${pJuz.santriProses} Proses  â€¢ ${pJuz.santriBelum} Belum Mulai",
+                                                text = "• ${pJuz.santriSelesai} Khatam  • ${pJuz.santriProses} Proses  • ${pJuz.santriBelum} Belum Mulai",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

@@ -121,7 +121,7 @@ fun KelolaHalaqahScreen(
                                                 color = PrimaryGreen
                                             )
                                             Text(
-                                                text = "Jadwal: ${halaqah.jadwal ?: "-"} â€¢ Santri: ${halaqah.santri?.size ?: 0} anak",
+                                                text = "Jadwal: ${halaqah.jadwal ?: "-"} • Santri: ${halaqah.santri?.size ?: 0} anak",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

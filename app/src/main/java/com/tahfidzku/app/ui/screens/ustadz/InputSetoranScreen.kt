@@ -216,7 +216,7 @@ fun InputSetoranScreen(
                                 )
                                 if (selectedSantri != null) {
                                     Text(
-                                        text = "NIS: ${selectedSantri.nis} â€¢ ${selectedSantri.halaqah?.nama ?: "Belum ada halaqah"}",
+                                        text = "NIS: ${selectedSantri.nis} • ${selectedSantri.halaqah?.nama ?: "Belum ada halaqah"}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -410,7 +410,7 @@ fun InputSetoranScreen(
                     }
 
                     Text(
-                        text = "Nilai Rata-rata: ${formState.nilaiRataRata} â€¢ Status: ${formState.statusOtomatis}",
+                        text = "Nilai Rata-rata: ${formState.nilaiRataRata} • Status: ${formState.statusOtomatis}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -632,7 +632,7 @@ private fun SantriPickerDialog(
                                         color = if (isSelected) PrimaryGreen else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "NIS: ${santri.nis} â€¢ ${santri.halaqah?.nama ?: "-"}",
+                                        text = "NIS: ${santri.nis} • ${santri.halaqah?.nama ?: "-"}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

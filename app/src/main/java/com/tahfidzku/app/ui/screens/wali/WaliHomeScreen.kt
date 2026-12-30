@@ -156,7 +156,7 @@ fun WaliChildCard(
             ) {
                 Column {
                     Text(santri.namaLengkap, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("NIS: ${santri.nis} â€¢ Halaqah: ${santri.halaqah?.nama ?: "-"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("NIS: ${santri.nis} • Halaqah: ${santri.halaqah?.nama ?: "-"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
