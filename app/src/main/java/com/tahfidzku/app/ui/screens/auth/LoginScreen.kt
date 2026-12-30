@@ -11,16 +11,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tahfidzku.app.TahfidzkuApp
-import com.tahfidzku.app.data.remote.RetrofitClient
-import kotlinx.coroutines.launch
 import com.tahfidzku.app.ui.components.AppTextField
 import com.tahfidzku.app.ui.theme.*
 import com.tahfidzku.app.ui.viewmodel.AuthUiState
@@ -35,10 +31,6 @@ fun LoginScreen(
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var showServerDialog by remember { mutableStateOf(false) }
-    var serverUrlInput by remember { mutableStateOf(RetrofitClient.BASE_URL) }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     val loginState by viewModel.loginState.collectAsState()
 
@@ -53,7 +45,7 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -75,19 +67,19 @@ fun LoginScreen(
                 text = "Masuk ke Tahfidzku",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = TextDark
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "Silakan masukkan username dan kata sandi Anda",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
             // Card Form
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth()
@@ -121,7 +113,7 @@ fun LoginScreen(
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                                     contentDescription = null,
-                                    tint = TextMuted
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -169,49 +161,6 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Daftar sebagai Wali Santri (Kode Undangan)")
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            TextButton(onClick = { showServerDialog = true }) {
-                Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(16.dp), tint = TextMuted)
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Konfigurasi Server API (${RetrofitClient.BASE_URL})", color = TextMuted, fontSize = 12.sp)
-            }
         }
-    }
-
-    if (showServerDialog) {
-        AlertDialog(
-            onDismissRequest = { showServerDialog = false },
-            title = { Text("Atur Alamat Server REST API") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Gunakan http://10.0.2.2:5000/ untuk Android Emulator, atau masukkan IP Laptop (misal: http://192.168.1.10:5000/) jika menjalankan di HP fisik.")
-                    OutlinedTextField(
-                        value = serverUrlInput,
-                        onValueChange = { serverUrlInput = it },
-                        label = { Text("Base URL Server") },
-                        singleLine = true
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val trimmed = serverUrlInput.trim()
-                    val formatted = if (!trimmed.endsWith("/")) "$trimmed/" else trimmed
-                    RetrofitClient.BASE_URL = formatted
-                    val app = context.applicationContext as TahfidzkuApp
-                    scope.launch { app.container.tokenDataStore.saveBaseUrl(formatted) }
-                    showServerDialog = false
-                }) {
-                    Text("Simpan")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showServerDialog = false }) {
-                    Text("Batal")
-                }
-            }
-        )
     }
 }

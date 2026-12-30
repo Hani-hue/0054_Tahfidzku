@@ -5,21 +5,27 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tahfidzku.app.TahfidzkuApp
 import com.tahfidzku.app.ui.components.AppTopBar
 import com.tahfidzku.app.ui.components.StatusBadge
 import com.tahfidzku.app.ui.theme.*
 import com.tahfidzku.app.ui.viewmodel.AuthViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfilScreen(
@@ -29,6 +35,10 @@ fun ProfilScreen(
     onLoggedOut: () -> Unit
 ) {
     val session by viewModel.userSession.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val app = context.applicationContext as TahfidzkuApp
+    val isDarkMode by app.container.tokenDataStore.isDarkModeFlow.collectAsState(initial = false)
 
     Scaffold(
         topBar = {
@@ -42,7 +52,7 @@ fun ProfilScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -53,13 +63,13 @@ fun ProfilScreen(
                 modifier = Modifier
                     .size(90.dp)
                     .clip(CircleShape)
-                    .background(PrimaryGreen),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Person,
                     contentDescription = null,
-                    tint = SurfaceWhite,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(54.dp)
                 )
             }
@@ -67,13 +77,14 @@ fun ProfilScreen(
             Text(
                 text = session?.namaTampil ?: "Pengguna",
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             Text(
                 text = "@${session?.username ?: ""}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             StatusBadge(status = session?.role ?: "PENGGUNA")
@@ -81,7 +92,7 @@ fun ProfilScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -89,16 +100,43 @@ fun ProfilScreen(
                     modifier = Modifier.fillMaxWidth().padding(8.dp)
                 ) {
                     ListItem(
+                        headlineContent = { Text("Mode Gelap") },
+                        supportingContent = {
+                            Text(if (isDarkMode) "Tema gelap sedang aktif" else "Tema terang sedang aktif")
+                        },
+                        leadingContent = {
+                            Icon(
+                                imageVector = if (isDarkMode) Icons.Default.DarkMode else Icons.Default.LightMode,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        trailingContent = {
+                            Switch(
+                                checked = isDarkMode,
+                                onCheckedChange = { enabled ->
+                                    scope.launch { app.container.tokenDataStore.saveDarkMode(enabled) }
+                                }
+                            )
+                        },
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    ListItem(
                         headlineContent = { Text("Ganti Kata Sandi") },
                         supportingContent = { Text("Perbarui kata sandi akun Anda") },
                         leadingContent = {
-                            Icon(Icons.Default.Lock, contentDescription = null, tint = PrimaryGreen)
+                            Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         },
                         modifier = Modifier.fillMaxWidth(),
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
                         trailingContent = {
                             Button(
                                 onClick = onNavigateToChangePassword,
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Text("Ubah")
                             }
