@@ -53,7 +53,7 @@ fun AppBottomNavBar(
 
     if (items.isNotEmpty()) {
         NavigationBar(
-            containerColor = SurfaceWhite
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
             items.forEach { item ->
                 val selected = currentRoute == item.route
@@ -67,9 +67,9 @@ fun AppBottomNavBar(
                         }
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = PrimaryGreen,
-                        selectedTextColor = PrimaryGreen,
-                        indicatorColor = PrimaryGreen.copy(alpha = 0.15f)
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
                     )
                 )
             }

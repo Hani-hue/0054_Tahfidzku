@@ -25,7 +25,7 @@ fun StatusBadge(
         "JAYYID", "IZIN" -> Pair(Color(0xFFFEF9C3), Color(0xFF854D0E))
         "MAQBUL", "SAKIT", "SEDANG" -> Pair(Color(0xFFFFEDD5), Color(0xFFC2410C))
         "PERLU DIULANG", "ULANG", "ALPA", "TERTINGGAL", "NONAKTIF", "BELUM" -> Pair(Color(0xFFFEE2E2), StatusError)
-        else -> Pair(Color(0xFFF1F5F9), TextMuted)
+        else -> Pair(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     Box(

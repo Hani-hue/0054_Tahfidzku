@@ -42,6 +42,11 @@ class TokenDataStore(private val context: Context) {
         val KEY_SANTRI_ID = intPreferencesKey("santri_id")
         val KEY_WALI_ID = intPreferencesKey("wali_id")
         val KEY_BASE_URL = stringPreferencesKey("base_url")
+        val KEY_DARK_MODE = booleanPreferencesKey("dark_mode")
+    }
+
+    val isDarkModeFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_DARK_MODE] ?: false
     }
 
     val userSessionFlow: Flow<UserSession> = context.dataStore.data.map { prefs ->
@@ -102,6 +107,12 @@ class TokenDataStore(private val context: Context) {
     suspend fun saveBaseUrl(url: String) {
         context.dataStore.edit { prefs ->
             prefs[KEY_BASE_URL] = url
+        }
+    }
+
+    suspend fun saveDarkMode(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_DARK_MODE] = enabled
         }
     }
 
