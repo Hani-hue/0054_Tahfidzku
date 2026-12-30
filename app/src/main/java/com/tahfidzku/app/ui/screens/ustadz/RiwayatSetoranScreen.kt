@@ -80,7 +80,7 @@ fun RiwayatSetoranScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -198,7 +198,7 @@ fun SetoranCard(
     onDelete: () -> Unit = {}
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
@@ -219,9 +219,9 @@ fun SetoranCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${setoran.tanggal} • ${setoran.jenis}",
+                        text = "${setoran.tanggal} â€¢ ${setoran.jenis}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 StatusBadge(status = setoran.predikat)
@@ -248,7 +248,7 @@ fun SetoranCard(
                 Text(
                     text = "Catatan: \"${setoran.catatan}\"",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -338,9 +338,9 @@ private fun EditSetoranDialog(
             Column {
                 Text("Edit Data Setoran", fontWeight = FontWeight.Bold)
                 Text(
-                    text = "${setoran.santri?.namaLengkap ?: "Santri"} • ${setoran.tanggal}",
+                    text = "${setoran.santri?.namaLengkap ?: "Santri"} â€¢ ${setoran.tanggal}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
@@ -350,7 +350,7 @@ private fun EditSetoranDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Jenis Setoran
-                Text("Jenis Setoran", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                Text("Jenis Setoran", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("ZIYADAH", "SABQI", "MANZIL").forEach { j ->
                         FilterChip(
