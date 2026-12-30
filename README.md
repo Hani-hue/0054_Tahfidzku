@@ -72,6 +72,16 @@ Berikut adalah linimasa pengembangan proyek **Tahfidzku** berdasarkan riwayat *g
 - **Fitur & Skema Backend** (`bb07f85`): Penambahan sesi kehadiran sholat wajib, impor CSV ustadz, endpoint akun wali, dan pembaruan seeder 40 santri.
 - **Keamanan & Akurasi Backend** (`356c14d`, `14d7d4b`): Implementasi helper RBAC terpusat (`accessControl.js`), penyimpanan atomik *refresh token* pada registrasi wali, pemisahan *JWT secret* ke `.env`, serta perbaikan perhitungan jumlah ayat dan progres hafalan lintas surah lebih dari dua surah.
 - **Pembaruan Dokumentasi Repositori** (`a211ec0`): Pembaruan isi `README.md` langsung melalui repositori GitHub.
+
+📅 Minggu 4 (27 Des 2026)
+- Penguatan Backend, Unit Test & Dokumentasi (01fa905, aa0c2c2): Pengetatan RBAC endpoint ustadz, validasi panjang sandi impor CSV ustadz (min. 8 karakter), transaksi penghapusan ustadz, validasi masa berlaku kode undangan, serta penyelarasan dokumentasi API (port 5000, format JSON), SRS, dan regex unit test auth.
+- Pondasi Mode Gelap / Terang (Dark Mode) (fe69bc9, f55df6a, 4727532, 3fc8272): Penambahan palet warna gelap bernuansa pesantren (Color.kt), aktivasi DarkColorScheme dan status bar adaptif (Theme.kt), penyimpanan preferensi tema persisten di TokenDataStore.kt, serta penghubungan state tema ke TahfidzkuTheme di MainActivity.kt.
+Komponen UI Global Adaptif (6e31e3a, 6f9b803, d52462b): Penerapan warna adaptif mode gelap dan penyesuaian kontras pada AppBottomNavBar.kt, StateViews.kt, dan StatusBadge.kt.
+- Layar Autentikasi, Switch Tema & Berkas (b744c7d, 5736728, 144ad8e, bf82026, 1ade56e): Penambahan switch Mode Gelap/Terang di ProfilScreen.kt, penghapusan tombol/dialog Konfigurasi Server API di LoginScreen.kt, serta penerapan warna adaptif mode gelap pada seluruh layar autentikasi dan BerkasLaporanScreen.kt.
+- Penerapan Mode Gelap Layar Admin (3d45fc7, b4afab4, bb0b81a, 5769f7b, 7d3b5bb, 672a767, 60060a5, 36ba00a, c95ef09): Penerapan warna adaptif MaterialTheme.colorScheme pada seluruh halaman Admin (Dashboard, Laporan, Form & Kelola Santri/Ustadz/Halaqah, Kode Undangan).
+- Penerapan Mode Gelap Layar Ustadz (a4eb2da, d27d6ff, f44018f, 84a8ac9, ef66fc8): Penerapan warna adaptif mode gelap pada InputSetoranScreen.kt, KehadiranHalaqahScreen.kt, ProgressHalaqahScreen.kt, RiwayatSetoranScreen.kt, dan UstadzHomeScreen.kt.
+- Penerapan Mode Gelap Layar Santri & Wali (b0b39a4, 4b46501, 6002be9, df82582, 26160f3, 6b52ddb, b3733a5): Penerapan warna adaptif mode gelap pada seluruh halaman Santri (PetaHafalanScreen, RiwayatSetoranSantriScreen, SantriHomeScreen, TargetSantriScreen) dan Wali Santri (RiwayatAnakScreen, TambahAnakScreen, WaliHomeScreen).
+
 ## 🚀 Panduan Cepat Menjalankan Sistem
 
 ### 1. Menjalankan Backend API
@@ -93,11 +103,18 @@ node server.js
 ```
 Server berjalan di: `http://localhost:3000` (Endpoint health check: `http://localhost:3000/api/health`).
 
-### 2. Akun Demo untuk Pengujian Cepat
-- **Admin Pesantren:** `admin` / `admin123`
-- **Ustadz Pembina:** `ustadz.hasan` / `ustadz123`
-- **Santri:** `santri.ahmad` / `santri123`
-- **Wali Santri:** `wali.budi` / `wali123`
+### ## Akun Demo (Default Seeder)
+
+| Role | Username / NIS | Password | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin1234` | Ustadz Pengelola (Admin) |
+| **Ustadz** | `ustadz_ahmad` | `ustadz1234` | Ustadz Ahmad Fauzi (Halaqah Al-Fatihah) |
+| **Ustadz** | `ustadz_hidayat` | `ustadz1234` | Ustadz Hidayatullah, Lc (Halaqah Al-Ikhlas) |
+| **Santri** | `2026001` – `2026020` | `santri1234` | 20 santri sudah tergabung halaqah (contoh: `2026001` Muhammad Rizky) |
+| **Santri** | `2026021` – `2026040` | `santri1234` | 20 santri belum tergabung halaqah |
+| **Wali Santri** | `wali_budi` | `wali1234` | Budi Santoso (tertaut ke santri `2026001` Muhammad Rizky) |
+
+> **Kode Undangan Aktif (Uji Registrasi / Tambah Anak Wali):** `WALI-RZK2026` (untuk santri `2026002` — Aisyah Nur Rahma).
 
 ### 3. Menjalankan Android Client
 1. Buka folder ini di **Android Studio**.
