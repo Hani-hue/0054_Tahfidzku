@@ -192,6 +192,16 @@ exports.logout = async (req, res) => {
   }
 };
 
+/**
+ * Alur pembuatan akun / registrasi per role (sistem tertutup, TIDAK dibuka publik bebas):
+ * - ADMIN  : Tidak bisa registrasi lewat aplikasi; dibuat saat inisialisasi/seeder DB (seed.js).
+ * - USTADZ : Tidak bisa registrasi mandiri; dibuat oleh Admin lewat form atau impor CSV (ustadzController.js).
+ * - SANTRI : Tidak bisa registrasi mandiri; dibuat oleh Admin lewat form atau impor CSV (santriController.js)
+ *            menggunakan NIS sebagai username.
+ * - WALI   : Satu-satunya role yang memiliki registrasi mandiri (endpoint ini), tetapi wajib memakai
+ *            Kode Undangan aktif & sekali pakai dari Admin agar hanya wali sah yang bisa mendaftar
+ *            dan otomatis tertaut ke data santri pemilik kode.
+ */
 exports.registerWali = async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
