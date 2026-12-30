@@ -143,7 +143,7 @@ fun KelolaUstadzScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -170,7 +170,7 @@ fun KelolaUstadzScreen(
                         ) {
                             items(state.list) { ustadz ->
                                 Card(
-                                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -186,9 +186,9 @@ fun KelolaUstadzScreen(
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = "Kontak: ${ustadz.kontak ?: "-"} • Akun: @${ustadz.user?.username ?: "-"}",
+                                                text = "Kontak: ${ustadz.kontak ?: "-"} â€¢ Akun: @${ustadz.user?.username ?: "-"}",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             val halaqahNames = ustadz.halaqah?.joinToString { it.nama } ?: "-"
                                             Text(
@@ -286,7 +286,7 @@ fun KelolaUstadzScreen(
                     Text(
                         text = "Pilih berkas berformat .csv dari penyimpanan perangkat.\nKolom: Nama Lengkap, Kontak, Username, Password (opsional)",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     OutlinedButton(
@@ -321,16 +321,16 @@ fun KelolaUstadzScreen(
                                 )
                                 parsedCsvUstadz.take(3).forEach { u ->
                                     Text(
-                                        text = "• ${u.namaLengkap} (@${u.username})",
+                                        text = "â€¢ ${u.namaLengkap} (@${u.username})",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 if (parsedCsvUstadz.size > 3) {
                                     Text(
                                         text = "... dan ${parsedCsvUstadz.size - 3} ustadz lainnya",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }

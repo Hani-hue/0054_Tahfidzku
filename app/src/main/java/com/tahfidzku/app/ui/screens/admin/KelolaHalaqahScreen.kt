@@ -73,7 +73,7 @@ fun KelolaHalaqahScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -100,7 +100,7 @@ fun KelolaHalaqahScreen(
                         ) {
                             items(state.list) { halaqah ->
                                 Card(
-                                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -121,9 +121,9 @@ fun KelolaHalaqahScreen(
                                                 color = PrimaryGreen
                                             )
                                             Text(
-                                                text = "Jadwal: ${halaqah.jadwal ?: "-"} • Santri: ${halaqah.santri?.size ?: 0} anak",
+                                                text = "Jadwal: ${halaqah.jadwal ?: "-"} â€¢ Santri: ${halaqah.santri?.size ?: 0} anak",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
 

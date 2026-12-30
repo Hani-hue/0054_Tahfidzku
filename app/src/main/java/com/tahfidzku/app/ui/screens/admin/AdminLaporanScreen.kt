@@ -137,13 +137,13 @@ fun AdminLaporanScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
         ) {
             // 3 Tab Utama: Rapor Santri | Progress Halaqah | Rekap Kehadiran
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = SurfaceWhite,
+                containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = PrimaryGreen
             ) {
                 Tab(
@@ -188,7 +188,7 @@ fun AdminLaporanScreen(
                         Text(
                             text = selectedHalaqah?.nama ?: "Seluruh Halaqah Pesantren",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -223,8 +223,8 @@ fun AdminLaporanScreen(
                         leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null, tint = PrimaryGreen) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = halaqahDropdownExpanded) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = SurfaceWhite,
-                            unfocusedContainerColor = SurfaceWhite
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
                         ),
                         modifier = Modifier.fillMaxWidth().menuAnchor()
                     )
@@ -247,9 +247,9 @@ fun AdminLaporanScreen(
                                     Column {
                                         Text(h.nama, fontWeight = FontWeight.SemiBold)
                                         Text(
-                                            text = "Pembimbing: ${h.ustadz?.namaLengkap ?: "-"} • Target Juz ${h.targetJuz ?: "-"}",
+                                            text = "Pembimbing: ${h.ustadz?.namaLengkap ?: "-"} â€¢ Target Juz ${h.targetJuz ?: "-"}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextMuted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 },
@@ -271,11 +271,11 @@ fun AdminLaporanScreen(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             label = { Text("Cari santri (nama / NIS)...") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Cari", tint = TextMuted) },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Cari", tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                             trailingIcon = {
                                 if (searchQuery.isNotBlank()) {
                                     IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Hapus", tint = TextMuted)
+                                        Icon(Icons.Default.Clear, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             },
@@ -284,8 +284,8 @@ fun AdminLaporanScreen(
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = PrimaryGreen,
                                 focusedLabelColor = PrimaryGreen,
-                                unfocusedContainerColor = SurfaceWhite,
-                                focusedContainerColor = SurfaceWhite
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -357,7 +357,7 @@ fun AdminLaporanScreen(
                                                     color = SurfaceWhite
                                                 )
                                                 Text(
-                                                    text = "Target: Juz ${report.halaqah.targetJuz} • Tenggat: ${report.halaqah.targetDeadline ?: "-"}",
+                                                    text = "Target: Juz ${report.halaqah.targetJuz} â€¢ Tenggat: ${report.halaqah.targetDeadline ?: "-"}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = SurfaceWhite.copy(alpha = 0.85f)
                                                 )
@@ -423,7 +423,7 @@ fun AdminLaporanScreen(
                                     } else {
                                         items(report.santri) { s ->
                                             Card(
-                                                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                                 shape = MaterialTheme.shapes.medium,
                                                 modifier = Modifier.fillMaxWidth()
@@ -439,7 +439,7 @@ fun AdminLaporanScreen(
                                                     ) {
                                                         Column(modifier = Modifier.weight(1f)) {
                                                             Text(s.nama, fontWeight = FontWeight.Bold)
-                                                            Text("NIS: ${s.nis} • ${s.juzSelesaiCount}/${s.totalTargetJuz} Juz Tuntas", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                                                            Text("NIS: ${s.nis} â€¢ ${s.juzSelesaiCount}/${s.totalTargetJuz} Juz Tuntas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                         }
                                                         Text(
                                                             text = "${s.persenKeseluruhan}%",
@@ -450,17 +450,17 @@ fun AdminLaporanScreen(
                                                     LinearProgressIndicator(
                                                         progress = { (s.persenKeseluruhan / 100f).coerceIn(0f, 1f) },
                                                         color = if (s.butuhPendampingan) StatusError else PrimaryGreen,
-                                                        trackColor = BackgroundLight,
+                                                        trackColor = MaterialTheme.colorScheme.background,
                                                         modifier = Modifier.fillMaxWidth().height(6.dp)
                                                     )
                                                     if (s.statusPerJuz.isNotEmpty()) {
-                                                        val detailJuz = s.statusPerJuz.joinToString("  •  ") { j ->
+                                                        val detailJuz = s.statusPerJuz.joinToString("  â€¢  ") { j ->
                                                             "Juz ${j.juz}: ${j.persen}%"
                                                         }
                                                         Text(
                                                             text = detailJuz,
                                                             style = MaterialTheme.typography.labelSmall,
-                                                            color = TextMuted
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
                                                 }
@@ -526,7 +526,7 @@ fun AdminLaporanScreen(
                                     val persenHadir = if (totalSesi > 0) ((rekap?.hadir ?: 0) * 100) / totalSesi else 0
 
                                     Card(
-                                        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                                         shape = MaterialTheme.shapes.medium,
                                         modifier = Modifier.fillMaxWidth()
@@ -545,13 +545,13 @@ fun AdminLaporanScreen(
                                             LinearProgressIndicator(
                                                 progress = { persenHadir / 100f },
                                                 color = PrimaryGreen,
-                                                trackColor = BackgroundLight,
+                                                trackColor = MaterialTheme.colorScheme.background,
                                                 modifier = Modifier.fillMaxWidth().height(8.dp)
                                             )
                                             Text(
-                                                text = "Total: $totalSesi sesi  •  Hadir: ${rekap?.hadir ?: 0} | Izin: ${rekap?.izin ?: 0} | Sakit: ${rekap?.sakit ?: 0} | Alpa: ${rekap?.alpa ?: 0}",
+                                                text = "Total: $totalSesi sesi  â€¢  Hadir: ${rekap?.hadir ?: 0} | Izin: ${rekap?.izin ?: 0} | Sakit: ${rekap?.sakit ?: 0} | Alpa: ${rekap?.alpa ?: 0}",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = TextMuted
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -626,7 +626,7 @@ fun AdminLaporanScreen(
                                                 val aCount = records.count { it.status == "ALPA" }
 
                                                 Card(
-                                                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                                     shape = MaterialTheme.shapes.medium,
                                                     modifier = Modifier.fillMaxWidth()
@@ -639,13 +639,13 @@ fun AdminLaporanScreen(
                                                         Column(modifier = Modifier.weight(1f)) {
                                                             Text(santri.namaLengkap, fontWeight = FontWeight.Bold)
                                                             Text(
-                                                                text = "NIS: ${santri.nis} • ${santri.halaqah?.nama ?: "Belum ada halaqah"}",
+                                                                text = "NIS: ${santri.nis} â€¢ ${santri.halaqah?.nama ?: "Belum ada halaqah"}",
                                                                 style = MaterialTheme.typography.bodySmall,
-                                                                color = TextMuted
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                                             )
                                                         }
                                                         if (records.isEmpty()) {
-                                                            Text("Belum ada", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                                            Text("Belum ada", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                         } else {
                                                             Text(
                                                                 text = "H:$hCount I:$iCount S:$sCount A:$aCount",
@@ -677,7 +677,7 @@ fun LaporanItemCard(
     onExportCsv: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()
@@ -698,9 +698,9 @@ fun LaporanItemCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "NIS: ${item.nis} • Halaqah: ${item.halaqah}",
+                        text = "NIS: ${item.nis} â€¢ Halaqah: ${item.halaqah}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 StatusBadge(status = "${item.rataRataNilai} / 100")
@@ -713,15 +713,15 @@ fun LaporanItemCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    Text("Total Ziyadah", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                    Text("Total Ziyadah", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${item.totalAyatZiyadah} Ayat (~${item.estimasiJuz} Juz)", fontWeight = FontWeight.Bold, color = PrimaryGreen)
                 }
                 Column {
-                    Text("Total Setoran", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                    Text("Total Setoran", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${item.totalSetoran} Kali", fontWeight = FontWeight.Bold)
                 }
                 Column {
-                    Text("Presensi Hadir", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                    Text("Presensi Hadir", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${item.kehadiran.hadir} Sesi", fontWeight = FontWeight.Bold)
                 }
             }
